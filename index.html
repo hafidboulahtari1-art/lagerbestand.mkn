@@ -19,14 +19,14 @@
     }
 
     body {
-      padding: 8px;
+      padding: 6px;
       display: flex;
       justify-content: center;
     }
 
     .app-container {
       width: 100%;
-      max-width: 1100px;
+      max-width: 980px;
       height: 100%;
       background-color: #1c2026;
       border-radius: 10px;
@@ -37,33 +37,32 @@
       flex-direction: column;
     }
 
-    /* الشريط العلوي الأخضر الممتد */
+    /* العنوان العلوي الممتد */
     .header-title {
       flex-shrink: 0;
       background-color: #16a34a;
       color: #ffffff;
       text-align: center;
-      font-size: clamp(1.4rem, 3.2vw, 2.2rem);
+      font-size: clamp(1.3rem, 3vw, 2rem);
       font-weight: 900;
-      letter-spacing: clamp(4px, 2.2vw, 26px);
-      padding: 11px 14px;
+      letter-spacing: clamp(4px, 1.8vw, 20px);
+      padding: 10px 12px;
       text-transform: uppercase;
       border-bottom: 2px solid #15803d;
       white-space: nowrap;
       overflow: hidden;
     }
 
-    /* شريط التاريخ والوقت */
+    /* التاريخ والوقت */
     .datetime-bar {
       flex-shrink: 0;
       background-color: #232830;
       color: #e2e8f0;
       text-align: center;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
-      padding: 7px 10px;
+      padding: 6px 10px;
       border-bottom: 2px solid #333a45;
-      letter-spacing: 0.4px;
     }
 
     /* حاوية الجدول القابلة للتمرير */
@@ -76,11 +75,10 @@
     }
 
     table {
-      width: 100%;
+      width: max-content;
+      min-width: 100%;
       border-collapse: separate;
       border-spacing: 0;
-      table-layout: fixed;
-      min-width: 640px;
     }
 
     th, td {
@@ -90,29 +88,29 @@
       vertical-align: middle;
     }
 
-    /* تثبيت صف العناوين */
-    thead tr.col-headers th {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      padding: 10px 4px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: #ffffff;
-      border-top: 1px solid #383f4a;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
-      white-space: nowrap;
-    }
-
-    /* صف الأسماء تحت العناوين وفوق الصفوف */
+    /* صف الأسماء فوق العناوين الأفقية */
     thead tr.name-row th,
     thead tr.name-row td {
       position: sticky;
-      top: 42px;
-      z-index: 19;
+      top: 0;
+      z-index: 22;
       background-color: #1a1e24;
       padding: 5px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      border-top: 1px solid #383f4a;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    /* صف العناوين الأفقية تحت صف الأسماء */
+    thead tr.col-headers th {
+      position: sticky;
+      top: 41px;
+      z-index: 20;
+      padding: 9px 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
     }
 
     /* تثبيت عمود Size في اليسار */
@@ -121,10 +119,19 @@
     .name-label-cell {
       position: sticky;
       left: 0;
-      width: 104px;
-      min-width: 104px;
-      max-width: 104px;
+      width: 118px;
+      min-width: 118px;
+      max-width: 118px;
       border-left: 1px solid #383f4a;
+      white-space: nowrap;
+    }
+
+    thead tr.name-row th.name-label-cell {
+      z-index: 32;
+      background-color: #2b303a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      font-weight: 800;
     }
 
     thead tr.col-headers th.col-size {
@@ -132,99 +139,65 @@
       background: linear-gradient(180deg, #ff5722, #e64a19);
     }
 
-    thead tr.name-row th.name-label-cell {
-      z-index: 29;
-      background-color: #2b303a;
-      color: #f8fafc;
-      font-size: 0.92rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-
     .name-input {
       width: 100%;
       height: 30px;
-      background-color: #0b0d10;
+      background-color: #050608;
       border: 1px solid #475569;
       border-radius: 5px;
       color: #ffffff;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       text-align: center;
       outline: none;
-      padding: 0 6px;
+      padding: 0 4px;
     }
 
     .name-input:focus {
       border-color: #22c55e;
     }
 
-    /* أطوال أعمدة مدمجة حسب طول العنوان */
-    .col-credo {
-      width: 24%;
-      background: linear-gradient(180deg, #22c55e, #16a34a);
-    }
+    /* عرض مدمج حسب طول كل عنوان */
+    .w-credo { width: 148px; min-width: 148px; }
+    .w-s4    { width: 124px; min-width: 124px; }
+    .w-20m   { width: 132px; min-width: 132px; }
+    .w-s22   { width: 124px; min-width: 124px; }
 
-    .col-s4 {
-      width: 18%;
-      background: linear-gradient(180deg, #2563eb, #1d4ed8);
-    }
-
-    .col-20m {
-      width: 19%;
-      background: linear-gradient(180deg, #64748b, #475569);
-    }
-
-    .col-s22 {
-      width: 18%;
-      background: linear-gradient(180deg, #ef4444, #dc2626);
-    }
+    .col-credo { background: linear-gradient(180deg, #22c55e, #16a34a); }
+    .col-s4    { background: linear-gradient(180deg, #2563eb, #1d4ed8); }
+    .col-20m   { background: linear-gradient(180deg, #64748b, #475569); }
+    .col-s22   { background: linear-gradient(180deg, #ef4444, #dc2626); }
 
     .size-cell {
       z-index: 10;
       background-color: #262b33;
-      padding: 7px 3px;
+      padding: 6px 4px;
       box-shadow: 2px 0 5px rgba(0, 0, 0, 0.35);
     }
 
-    .size-num {
-      font-size: 1.32rem;
-      font-weight: 800;
+    .size-single {
+      font-size: 1.18rem;
+      font-weight: 900;
       color: #ffffff;
-      line-height: 1.1;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
     }
 
-    .size-unit {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-
-    .size-pallet {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    /* خلايا الحساب */
     .data-cell {
       background-color: #2c313a;
       padding: 5px;
     }
 
-    /* شاشة العدد بخلفية سوداء */
     .total-display {
       background-color: #050608;
       color: #ffffff;
       border: 1px solid #333b46;
-      font-size: 1.3rem;
+      font-size: 1.28rem;
       font-weight: 900;
       padding: 4px 0;
       border-radius: 5px;
       margin-bottom: 5px;
       user-select: none;
-      letter-spacing: 0.5px;
     }
 
     .total-display.active-credo { color: #4ade80; }
@@ -245,34 +218,30 @@
       border: 1px solid #4b5563;
       border-radius: 5px;
       color: #ffffff;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       text-align: center;
       outline: none;
     }
 
-    .qty-input:focus {
-      border-color: #22c55e;
-    }
+    .qty-input:focus { border-color: #22c55e; }
 
     .qty-input::-webkit-outer-spin-button,
     .qty-input::-webkit-inner-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
-    .qty-input[type=number] {
-      -moz-appearance: textfield;
-    }
+    .qty-input[type=number] { -moz-appearance: textfield; }
 
     .add-btn {
-      width: 36px;
-      min-width: 36px;
+      width: 34px;
+      min-width: 34px;
       height: 34px;
       background-color: #34d399;
       color: #06281e;
       border: none;
       border-radius: 5px;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 900;
       cursor: pointer;
       display: flex;
@@ -289,17 +258,17 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      padding: 10px;
+      padding: 9px;
       background-color: #1c2026;
       border-top: 2px solid #2e343e;
     }
 
     .action-btn {
       width: 100%;
-      padding: 12px 6px;
+      padding: 11px 6px;
       border: none;
       border-radius: 8px;
-      font-size: clamp(0.82rem, 2.4vw, 1.02rem);
+      font-size: clamp(0.8rem, 2.4vw, 1rem);
       font-weight: 700;
       color: #ffffff;
       cursor: pointer;
@@ -315,7 +284,7 @@
 
     .status-bar {
       flex-shrink: 0;
-      padding: 4px 12px 8px;
+      padding: 4px 12px 7px;
       font-size: 0.85rem;
       color: #94a3b8;
       display: flex;
@@ -323,6 +292,59 @@
       align-items: center;
       background-color: #1c2026;
     }
+
+    /* نافذة تأكيد RESET المخصصة بدون إظهار اسم الرابط */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #1c2026;
+      border: 1px solid #383f4a;
+      border-radius: 12px;
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-text {
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-cancel { background: #374151; }
+    .modal-confirm { background: #dc2626; }
   </style>
 </head>
 <body>
@@ -334,19 +356,19 @@
     <div class="table-wrapper">
       <table>
         <thead>
-          <tr class="col-headers">
-            <th class="col-size">Size</th>
-            <th class="col-credo">Credo Boxen</th>
-            <th class="col-s4">Tic's-S4</th>
-            <th class="col-20m">Tic's-20M</th>
-            <th class="col-s22">Tic's-S22</th>
-          </tr>
           <tr class="name-row">
             <th class="name-label-cell">Name</th>
-            <td><input type="text" class="name-input" id="name_credo" placeholder="Name..." oninput="saveNames()"></td>
-            <td><input type="text" class="name-input" id="name_s4" placeholder="Name..." oninput="saveNames()"></td>
-            <td><input type="text" class="name-input" id="name_20m" placeholder="Name..." oninput="saveNames()"></td>
-            <td><input type="text" class="name-input" id="name_s22" placeholder="Name..." oninput="saveNames()"></td>
+            <td class="w-credo"><input type="text" class="name-input" id="name_credo" placeholder="Name..." oninput="saveNames()"></td>
+            <td class="w-s4"><input type="text" class="name-input" id="name_s4" placeholder="Name..." oninput="saveNames()"></td>
+            <td class="w-20m"><input type="text" class="name-input" id="name_20m" placeholder="Name..." oninput="saveNames()"></td>
+            <td class="w-s22"><input type="text" class="name-input" id="name_s22" placeholder="Name..." oninput="saveNames()"></td>
+          </tr>
+          <tr class="col-headers">
+            <th class="col-size">Size</th>
+            <th class="col-credo w-credo">Credo Boxen</th>
+            <th class="col-s4 w-s4">Tic's-S4</th>
+            <th class="col-20m w-20m">Tic's-20M</th>
+            <th class="col-s22 w-s22">Tic's-S22</th>
           </tr>
         </thead>
         <tbody id="table-body"></tbody>
@@ -354,9 +376,9 @@
     </div>
 
     <div class="footer-actions">
-      <button class="action-btn btn-save" onclick="saveFullTableImage(false)">Bild speichern</button>
+      <button class="action-btn btn-save" onclick="savePortraitImage(false)">Bild speichern</button>
       <button class="action-btn btn-reset" onclick="resetAll()">RESET</button>
-      <button class="action-btn btn-whatsapp" onclick="saveFullTableImage(true)">WhatsApp</button>
+      <button class="action-btn btn-whatsapp" onclick="savePortraitImage(true)">WhatsApp</button>
     </div>
 
     <div class="status-bar">
@@ -365,39 +387,45 @@
     </div>
   </div>
 
+  <!-- نافذة التأكيد المخصصة -->
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <p class="modal-text">Möchten Sie wirklich alle Werte und Namen zurücksetzen?</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-cancel" onclick="closeResetModal()">Abbrechen</button>
+        <button type="button" class="modal-btn modal-confirm" onclick="confirmResetAll()">RESET</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const rows = [
-      { id: '04', num: '04', unit: 'Lieter', isPallet: false },
-      { id: '12', num: '12', unit: 'Lieter', isPallet: false },
-      { id: '16', num: '16', unit: 'Lieter', isPallet: false },
-      { id: '28', num: '28', unit: 'Lieter', isPallet: false },
-      { id: '56', num: '56', unit: 'Lieter', isPallet: false },
-      { id: '96', num: '96', unit: 'Lieter', isPallet: false },
-      { id: 'half_pallet', label: 'Half Pallet', isPallet: true },
-      { id: 'full_pallet', label: 'Full Pallet', isPallet: true }
+      { id: '04', label: '04L' },
+      { id: '12', label: '12L' },
+      { id: '16', label: '16L' },
+      { id: '28', label: '28L' },
+      { id: '56', label: '56L' },
+      { id: '96', label: '96L' },
+      { id: 'half_pallet', label: 'Half Pallet' },
+      { id: 'full_pallet', label: 'Full Pallet' }
     ];
 
     const columns = [
-      { id: 'credo', name: 'Credo Boxen', width: 220, colorTop: '#22c55e', colorBot: '#16a34a', activeColor: '#4ade80' },
-      { id: 's4',    name: "Tic's-S4",    width: 175, colorTop: '#2563eb', colorBot: '#1d4ed8', activeColor: '#60a5fa' },
-      { id: '20m',   name: "Tic's-20M",   width: 185, colorTop: '#64748b', colorBot: '#475569', activeColor: '#e2e8f0' },
-      { id: 's22',   name: "Tic's-S22",   width: 175, colorTop: '#ef4444', colorBot: '#dc2626', activeColor: '#ff5252' }
+      { id: 'credo', name: 'Credo Boxen', width: 155, colorTop: '#22c55e', colorBot: '#16a34a', activeColor: '#4ade80' },
+      { id: 's4',    name: "Tic's-S4",    width: 126, colorTop: '#2563eb', colorBot: '#1d4ed8', activeColor: '#60a5fa' },
+      { id: '20m',   name: "Tic's-20M",   width: 134, colorTop: '#64748b', colorBot: '#475569', activeColor: '#e2e8f0' },
+      { id: 's22',   name: "Tic's-S22",   width: 126, colorTop: '#ef4444', colorBot: '#dc2626', activeColor: '#ff5252' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v2';
-    const NAMES_KEY = 'lagerbestand_names_v2';
+    const DATA_KEY = 'lagerbestand_data_v3';
+    const NAMES_KEY = 'lagerbestand_names_v3';
 
     let stockData = {};
     let namesData = {};
 
     function loadData() {
-      try {
-        stockData = JSON.parse(localStorage.getItem(DATA_KEY)) || {};
-      } catch { stockData = {}; }
-
-      try {
-        namesData = JSON.parse(localStorage.getItem(NAMES_KEY)) || {};
-      } catch { namesData = {}; }
+      try { stockData = JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { stockData = {}; }
+      try { namesData = JSON.parse(localStorage.getItem(NAMES_KEY)) || {}; } catch { namesData = {}; }
 
       rows.forEach(r => {
         columns.forEach(c => {
@@ -441,14 +469,7 @@
 
         const tdSize = document.createElement('td');
         tdSize.className = 'size-cell';
-        if (row.isPallet) {
-          tdSize.innerHTML = `<div class="size-pallet">${row.label}</div>`;
-        } else {
-          tdSize.innerHTML = `
-            <div class="size-num">${row.num}</div>
-            <div class="size-unit">${row.unit}</div>
-          `;
-        }
+        tdSize.innerHTML = `<div class="size-single">${row.label}</div>`;
         tr.appendChild(tdSize);
 
         columns.forEach(col => {
@@ -536,46 +557,53 @@
     }
 
     function resetAll() {
-      if (confirm('Möchten Sie wirklich alle Werte und Namen zurücksetzen?')) {
-        rows.forEach(r => {
-          columns.forEach(c => {
-            const key = `${r.id}_${c.id}`;
-            stockData[key] = 0;
-            const totalEl = document.getElementById(`total_${key}`);
-            const inputEl = document.getElementById(`input_${key}`);
-            if (totalEl) {
-              totalEl.textContent = '0';
-              totalEl.className = 'total-display';
-            }
-            if (inputEl) inputEl.value = '';
-          });
-        });
-        columns.forEach(c => {
-          namesData[c.id] = '';
-          const nameEl = document.getElementById(`name_${c.id}`);
-          if (nameEl) nameEl.value = '';
-        });
-        saveData();
-        saveNames();
-        setStatus('Alles zurückgesetzt');
-      }
+      document.getElementById('reset-modal').classList.add('open');
     }
 
-    // حفظ الصورة الكاملة (وتستخدم أيضاً لزر WhatsApp بدون إرسال تقرير نصي)
-    async function saveFullTableImage(shareMode = false) {
-      setStatus(shareMode ? 'Bild für WhatsApp wird erstellt...' : 'Gesamtbild wird erstellt...');
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.remove('open');
+    }
 
-      const scale = 2;
-      const sizeColW = 140;
+    function confirmResetAll() {
+      closeResetModal();
+      rows.forEach(r => {
+        columns.forEach(c => {
+          const key = `${r.id}_${c.id}`;
+          stockData[key] = 0;
+          const totalEl = document.getElementById(`total_${key}`);
+          const inputEl = document.getElementById(`input_${key}`);
+          if (totalEl) {
+            totalEl.textContent = '0';
+            totalEl.className = 'total-display';
+          }
+          if (inputEl) inputEl.value = '';
+        });
+      });
+      columns.forEach(c => {
+        namesData[c.id] = '';
+        const nameEl = document.getElementById(`name_${c.id}`);
+        if (nameEl) nameEl.value = '';
+      });
+      saveData();
+      saveNames();
+      setStatus('Alles zurückgesetzt');
+    }
+
+    // حفظ صورة طولية واضحة بجميع الأعمدة والصفوف
+    async function savePortraitImage(shareMode = false) {
+      setStatus(shareMode ? 'Hochformat-Bild wird erstellt...' : 'Bild wird erstellt...');
+
+      const scale = 2.5;
+      const sizeColW = 155;
       const totalW = sizeColW + columns.reduce((acc, c) => acc + c.width, 0);
 
-      const titleH = 66;
-      const dateH = 44;
-      const thH = 50;
-      const nameH = 44;
-      const rowH = 60;
-      const footerH = 42;
-      const totalH = titleH + dateH + thH + nameH + (rows.length * rowH) + footerH;
+      const titleH = 74;
+      const dateH = 48;
+      const nameH = 54;
+      const thH = 58;
+      const rowH = 78;
+      const footerH = 52;
+      const totalH = titleH + dateH + nameH + thH + (rows.length * rowH) + footerH;
 
       const canvas = document.createElement('canvas');
       canvas.width = totalW * scale;
@@ -586,38 +614,59 @@
       ctx.fillStyle = '#1c2026';
       ctx.fillRect(0, 0, totalW, totalH);
 
-      // 1. العنوان الممتد بمسافات بين الحروف
+      // 1. العنوان العلوي
       ctx.fillStyle = '#16a34a';
       ctx.fillRect(0, 0, totalW, titleH);
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 32px "Segoe UI", Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const titleLetters = 'L A G E R B E S T A N D';
-      ctx.fillText(titleLetters, totalW / 2, titleH / 2);
+      ctx.fillText('L A G E R B E S T A N D', totalW / 2, titleH / 2);
 
-      // 2. التاريخ والساعة
+      // 2. التاريخ والوقت
       const dtText = document.getElementById('datetime-display').textContent;
       ctx.fillStyle = '#232830';
       ctx.fillRect(0, titleH, totalW, dateH);
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 18px "Segoe UI", Arial, sans-serif';
+      ctx.font = '700 19px "Segoe UI", Arial, sans-serif';
       ctx.fillText(dtText, totalW / 2, titleH + dateH / 2);
 
-      // 3. ترويسة الأعمدة
+      // 3. صف الأسماء (فوق العناوين الأفقية)
       let y = titleH + dateH;
+      ctx.fillStyle = '#2b303a';
+      ctx.fillRect(0, y, sizeColW, nameH);
+      ctx.strokeStyle = '#383f4a';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(0, y, sizeColW, nameH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 20px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Name', sizeColW / 2, y + nameH / 2);
+
+      let xCursor = sizeColW;
+      columns.forEach(col => {
+        ctx.fillStyle = '#050608';
+        ctx.fillRect(xCursor, y, col.width, nameH);
+        ctx.strokeRect(xCursor, y, col.width, nameH);
+        const personName = namesData[col.id] || '-';
+        ctx.fillStyle = namesData[col.id] ? '#ffffff' : '#64748b';
+        ctx.font = '700 18px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(personName, xCursor + col.width / 2, y + nameH / 2);
+        xCursor += col.width;
+      });
+
+      // 4. العناوين الأفقية
+      y += nameH;
       const gradSize = ctx.createLinearGradient(0, y, 0, y + thH);
       gradSize.addColorStop(0, '#ff5722');
       gradSize.addColorStop(1, '#e64a19');
       ctx.fillStyle = gradSize;
       ctx.fillRect(0, y, sizeColW, thH);
-      ctx.strokeStyle = '#383f4a';
       ctx.strokeRect(0, y, sizeColW, thH);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 19px "Segoe UI", Arial, sans-serif';
+      ctx.font = '800 21px "Segoe UI", Arial, sans-serif';
       ctx.fillText('Size', sizeColW / 2, y + thH / 2);
 
-      let xCursor = sizeColW;
+      xCursor = sizeColW;
       columns.forEach(col => {
         const grad = ctx.createLinearGradient(0, y, 0, y + thH);
         grad.addColorStop(0, col.colorTop);
@@ -626,51 +675,20 @@
         ctx.fillRect(xCursor, y, col.width, thH);
         ctx.strokeRect(xCursor, y, col.width, thH);
         ctx.fillStyle = '#ffffff';
-        ctx.font = '700 19px "Segoe UI", Arial, sans-serif';
+        ctx.font = '800 19px "Segoe UI", Arial, sans-serif';
         ctx.fillText(col.name, xCursor + col.width / 2, y + thH / 2);
         xCursor += col.width;
       });
 
-      // 4. صف الأسماء (Name)
-      y += thH;
-      ctx.fillStyle = '#2b303a';
-      ctx.fillRect(0, y, sizeColW, nameH);
-      ctx.strokeRect(0, y, sizeColW, nameH);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 17px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Name', sizeColW / 2, y + nameH / 2);
-
-      xCursor = sizeColW;
-      columns.forEach(col => {
-        ctx.fillStyle = '#1a1e24';
-        ctx.fillRect(xCursor, y, col.width, nameH);
-        ctx.strokeRect(xCursor, y, col.width, nameH);
-        const personName = namesData[col.id] || '';
-        ctx.fillStyle = personName ? '#ffffff' : '#64748b';
-        ctx.font = '600 16px "Segoe UI", Arial, sans-serif';
-        ctx.fillText(personName || '-', xCursor + col.width / 2, y + nameH / 2);
-        xCursor += col.width;
-      });
-
       // 5. الصفوف والأعداد بخلفية سوداء
-      y += nameH;
+      y += thH;
       rows.forEach(row => {
         ctx.fillStyle = '#262b33';
         ctx.fillRect(0, y, sizeColW, rowH);
         ctx.strokeRect(0, y, sizeColW, rowH);
-
-        if (row.isPallet) {
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '700 17px "Segoe UI", Arial, sans-serif';
-          ctx.fillText(row.label, sizeColW / 2, y + rowH / 2);
-        } else {
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '800 21px "Segoe UI", Arial, sans-serif';
-          ctx.fillText(row.num, sizeColW / 2, y + rowH / 2 - 9);
-          ctx.fillStyle = '#cbd5e1';
-          ctx.font = '600 14px "Segoe UI", Arial, sans-serif';
-          ctx.fillText(row.unit, sizeColW / 2, y + rowH / 2 + 12);
-        }
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 24px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(row.label, sizeColW / 2, y + rowH / 2);
 
         xCursor = sizeColW;
         columns.forEach(col => {
@@ -680,14 +698,14 @@
           ctx.strokeRect(xCursor, y, col.width, rowH);
 
           const padX = 10;
-          const padY = 9;
+          const padY = 11;
           ctx.fillStyle = '#050608';
           ctx.beginPath();
-          ctx.roundRect(xCursor + padX, y + padY, col.width - padX * 2, rowH - padY * 2, 6);
+          ctx.roundRect(xCursor + padX, y + padY, col.width - padX * 2, rowH - padY * 2, 7);
           ctx.fill();
 
           ctx.fillStyle = val > 0 ? col.activeColor : '#ffffff';
-          ctx.font = '900 23px "Segoe UI", Arial, sans-serif';
+          ctx.font = '900 28px "Segoe UI", Arial, sans-serif';
           ctx.fillText(String(val), xCursor + col.width / 2, y + rowH / 2 + 1);
 
           xCursor += col.width;
@@ -696,14 +714,14 @@
         y += rowH;
       });
 
-      // 6. شريط المجموع الكلي في الأسفل
+      // 6. شريط المجموع الكلي
       const grandTotal = updateGrandTotal();
       ctx.fillStyle = '#16191e';
       ctx.fillRect(0, y, totalW, footerH);
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '700 17px "Segoe UI", Arial, sans-serif';
+      ctx.font = '800 21px "Segoe UI", Arial, sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText(`Gesamt: ${grandTotal}`, totalW - 18, y + footerH / 2);
+      ctx.fillText(`Gesamt: ${grandTotal}`, totalW - 20, y + footerH / 2);
 
       const now = new Date();
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -712,15 +730,12 @@
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       const file = new File([blob], fileName, { type: 'image/png' });
 
-      // في وضع WhatsApp: نحاول مشاركة ملف الصورة مباشرة إذا كان المتصفح يدعم ذلك، وإلا ننزّل الصورة ونفتح WhatsApp بدون نص تقرير
       if (shareMode && navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: 'LAGERBESTAND' });
           setStatus('Bild geteilt');
           return;
-        } catch {
-          // إذا ألغى المستخدم ننتقل للتنزيل المباشر
-        }
+        } catch {}
       }
 
       const link = document.createElement('a');
@@ -732,7 +747,7 @@
         window.open('https://wa.me/', '_blank');
         setStatus('Bild gespeichert – in WhatsApp anhängen');
       } else {
-        setStatus('Komplettes Bild gespeichert');
+        setStatus('Hochformat-Bild gespeichert');
       }
     }
 
