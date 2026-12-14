@@ -12,80 +12,117 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    body {
+    html, body {
+      height: 100%;
       background-color: #12151a;
       color: #ffffff;
-      padding: 12px;
+    }
+
+    body {
+      padding: 8px;
       display: flex;
       justify-content: center;
-      min-height: 100vh;
     }
 
     .app-container {
       width: 100%;
       max-width: 1250px;
+      height: 100%;
       background-color: #1c2026;
       border-radius: 10px;
       overflow: hidden;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
       border: 1px solid #2e343e;
+      display: flex;
+      flex-direction: column;
     }
 
     /* الشريط العلوي الأخضر */
     .header-title {
+      flex-shrink: 0;
       background-color: #16a34a;
       color: #ffffff;
       text-align: center;
-      font-size: 2rem;
+      font-size: 1.8rem;
       font-weight: 800;
       letter-spacing: 3px;
-      padding: 14px 10px;
+      padding: 10px;
       text-transform: uppercase;
       border-bottom: 2px solid #15803d;
     }
 
     /* شريط التاريخ والوقت */
     .datetime-bar {
+      flex-shrink: 0;
       background-color: #232830;
       color: #e2e8f0;
       text-align: center;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 600;
-      padding: 10px;
+      padding: 8px;
       border-bottom: 2px solid #333a45;
       letter-spacing: 0.5px;
     }
 
-    /* الجدول */
+    /* حاوية الجدول القابلة للتمرير الأفقي والعمودي */
     .table-wrapper {
+      flex: 1;
       width: 100%;
-      overflow-x: auto;
+      overflow: auto;
+      position: relative;
+      background-color: #262b33;
     }
 
     table {
       width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      min-width: 780px;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 820px;
     }
 
     th, td {
-      border: 1px solid #383f4a;
+      border-right: 1px solid #383f4a;
+      border-bottom: 1px solid #383f4a;
       text-align: center;
       vertical-align: middle;
     }
 
-    /* ترويسة الأعمدة الملونة */
-    th {
+    /* تثبيت صف العناوين الأفقية في الأعلى */
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       padding: 12px 6px;
       font-size: 1.05rem;
       font-weight: 700;
       color: #ffffff;
+      border-top: 1px solid #383f4a;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
     }
 
-    .col-size {
-      width: 15%;
+    /* تثبيت عمود Size في اليسار */
+    .col-size,
+    .size-cell {
+      position: sticky;
+      left: 0;
+      width: 115px;
+      min-width: 115px;
+      max-width: 115px;
+      border-left: 1px solid #383f4a;
+    }
+
+    /* الزاوية العلوية اليسرى Size فوق الجميع */
+    thead th.col-size {
+      z-index: 30;
       background: linear-gradient(180deg, #ff5722, #e64a19);
+    }
+
+    /* خلايا عمود Size الثابتة */
+    .size-cell {
+      z-index: 10;
+      background-color: #262b33;
+      padding: 8px 4px;
+      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.35);
     }
 
     .col-credo {
@@ -104,28 +141,22 @@
       background: linear-gradient(180deg, #ef4444, #dc2626);
     }
 
-    /* خلايا الأحجام */
-    .size-cell {
-      background-color: #262b33;
-      padding: 8px 4px;
-    }
-
     .size-num {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 800;
       color: #ffffff;
       line-height: 1.1;
     }
 
     .size-unit {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 600;
       color: #cbd5e1;
       margin-top: 2px;
     }
 
     .size-pallet {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
       color: #ffffff;
     }
@@ -134,6 +165,7 @@
     .data-cell {
       background-color: #2c313a;
       padding: 6px;
+      min-width: 170px;
     }
 
     .total-display {
@@ -172,7 +204,6 @@
       border-color: #22c55e;
     }
 
-    /* إخفاء أسهم الزيادة الافتراضية للمتصفح */
     .qty-input::-webkit-outer-spin-button,
     .qty-input::-webkit-inner-spin-button {
       -webkit-appearance: none;
@@ -208,26 +239,31 @@
       transform: scale(0.94);
     }
 
-    /* شريط الأزرار السفلية */
+    /* الأزرار الثلاثة في سطر واحد ومتساوية العرض دائماً */
     .footer-actions {
+      flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding: 12px;
+      gap: 8px;
+      padding: 10px;
       background-color: #1c2026;
       border-top: 2px solid #2e343e;
     }
 
     .action-btn {
-      padding: 13px 10px;
+      width: 100%;
+      padding: 12px 6px;
       border: none;
       border-radius: 8px;
-      font-size: 1.05rem;
+      font-size: clamp(0.85rem, 2.5vw, 1.05rem);
       font-weight: 700;
       color: #ffffff;
       cursor: pointer;
       transition: opacity 0.2s, transform 0.1s;
       text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .action-btn:hover {
@@ -251,30 +287,20 @@
     }
 
     .status-bar {
-      padding: 6px 14px 10px;
-      font-size: 0.9rem;
+      flex-shrink: 0;
+      padding: 4px 12px 8px;
+      font-size: 0.85rem;
       color: #94a3b8;
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-
-    @media (max-width: 600px) {
-      .header-title {
-        font-size: 1.5rem;
-      }
-      .datetime-bar {
-        font-size: 0.95rem;
-      }
-      .footer-actions {
-        grid-template-columns: 1fr;
-      }
+      background-color: #1c2026;
     }
   </style>
 </head>
 <body>
 
-  <div class="app-container" id="capture-area">
+  <div class="app-container">
     <!-- العنوان العلوي -->
     <div class="header-title">LAGERBESTAND</div>
 
@@ -294,14 +320,14 @@
           </tr>
         </thead>
         <tbody id="table-body">
-          <!-- يتم توليد الصفوف تلقائياً عبر JavaScript -->
+          <!-- يتم توليد الصفوف تلقائياً -->
         </tbody>
       </table>
     </div>
 
-    <!-- الأزرار السفلية -->
-    <div class="footer-actions" id="action-buttons">
-      <button class="action-btn btn-save" onclick="saveAsImage()">Bild speichern</button>
+    <!-- الأزرار السفلية في سطر واحد ومتساوية -->
+    <div class="footer-actions">
+      <button class="action-btn btn-save" onclick="saveFullTableImage()">Bild speichern</button>
       <button class="action-btn btn-reset" onclick="resetAll()">RESET</button>
       <button class="action-btn btn-whatsapp" onclick="sendWhatsApp()">WhatsApp</button>
     </div>
@@ -313,11 +339,7 @@
     </div>
   </div>
 
-  <!-- مكتبة html2canvas لحفظ الجدول كصورة (اختيارية وتعمل عند توفر الإنترنت، مع بديل مدمج بدون إنترنت) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
   <script>
-    // تعريف الصفوف والأعمدة
     const rows = [
       { id: '04', num: '04', unit: 'Lieter', isPallet: false },
       { id: '12', num: '12', unit: 'Lieter', isPallet: false },
@@ -330,16 +352,15 @@
     ];
 
     const columns = [
-      { id: 'credo', name: 'Credo Boxen' },
-      { id: 's4', name: "Tic's-S4" },
-      { id: '20m', name: "Tic's-20M" },
-      { id: 's22', name: "Tic's-S22" }
+      { id: 'credo', name: 'Credo Boxen', colorTop: '#22c55e', colorBot: '#16a34a' },
+      { id: 's4', name: "Tic's-S4", colorTop: '#2563eb', colorBot: '#1d4ed8' },
+      { id: '20m', name: "Tic's-20M", colorTop: '#64748b', colorBot: '#475569' },
+      { id: 's22', name: "Tic's-S22", colorTop: '#ef4444', colorBot: '#dc2626' }
     ];
 
     const STORAGE_KEY = 'lagerbestand_data_v1';
     let stockData = {};
 
-    // تحميل البيانات المحفوظة من المتصفح
     function loadData() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -349,7 +370,6 @@
           stockData = {};
         }
       }
-      // التأكد من تهيئة جميع الخلايا بقيمة 0 إذا لم تكن موجودة
       rows.forEach(r => {
         columns.forEach(c => {
           const key = `${r.id}_${c.id}`;
@@ -360,13 +380,11 @@
       });
     }
 
-    // حفظ البيانات في المتصفح
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(stockData));
       updateGrandTotal();
     }
 
-    // بناء الجدول
     function renderTable() {
       const tbody = document.getElementById('table-body');
       tbody.innerHTML = '';
@@ -374,7 +392,6 @@
       rows.forEach(row => {
         const tr = document.createElement('tr');
 
-        // خلية الحجم (العمود الأول)
         const tdSize = document.createElement('td');
         tdSize.className = 'size-cell';
         if (row.isPallet) {
@@ -387,7 +404,6 @@
         }
         tr.appendChild(tdSize);
 
-        // خلايا المنتجات
         columns.forEach(col => {
           const key = `${row.id}_${col.id}`;
           const td = document.createElement('td');
@@ -416,7 +432,6 @@
       updateGrandTotal();
     }
 
-    // إضافة العدد المكتوب إلى المجموع
     function addValue(key) {
       const inputEl = document.getElementById(`input_${key}`);
       const totalEl = document.getElementById(`total_${key}`);
@@ -433,7 +448,6 @@
       inputEl.focus();
     }
 
-    // دعم الضغط على زر Enter داخل خانة الإدخال
     function handleKey(event, key) {
       if (event.key === 'Enter') {
         event.preventDefault();
@@ -441,14 +455,13 @@
       }
     }
 
-    // تحديث المجموع الكلي في الأسفل
     function updateGrandTotal() {
       let sum = 0;
       Object.values(stockData).forEach(v => sum += (v || 0));
       document.getElementById('grand-total-text').textContent = `Gesamt: ${sum}`;
+      return sum;
     }
 
-    // تحديث اليوم والتاريخ والساعة بالألمانية
     function updateDateTime() {
       const now = new Date();
       const days = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -466,7 +479,6 @@
         `${dayName}, ${dd}.${mm}.${yyyy}  |  ${hh}:${min}:${ss} Uhr`;
     }
 
-    // تحديث نص الحالة
     function setStatus(msg) {
       const el = document.getElementById('status-text');
       el.textContent = msg;
@@ -476,7 +488,6 @@
       }, 3000);
     }
 
-    // زر RESET لتصفير جميع القيم
     function resetAll() {
       if (confirm('Möchten Sie wirklich alle Werte auf 0 zurücksetzen?')) {
         rows.forEach(r => {
@@ -494,36 +505,150 @@
       }
     }
 
-    // زر حفظ كصورة (Bild speichern)
-    function saveAsImage() {
-      setStatus('Bild wird erstellt...');
-      const buttons = document.getElementById('action-buttons');
-      buttons.style.display = 'none';
+    // رسم وحفظ صورة كاملة للجدول بجميع أعمدته وصفوفه بدقة عالية
+    function saveFullTableImage() {
+      setStatus('Gesamtbild wird erstellt...');
 
-      if (typeof html2canvas !== 'undefined') {
-        html2canvas(document.getElementById('capture-area'), {
-          backgroundColor: '#12151a',
-          scale: 2
-        }).then(canvas => {
-          buttons.style.display = 'grid';
-          const link = document.createElement('a');
-          const dateStr = new Date().toISOString().slice(0, 10);
-          link.download = `Lagerbestand_${dateStr}.png`;
-          link.href = canvas.toDataURL('image/png');
-          link.click();
-          setStatus('Bild gespeichert');
-        }).catch(() => {
-          buttons.style.display = 'grid';
-          window.print();
+      const scale = 2; // دقة مضاعفة للوضوح
+      const sizeColW = 160;
+      const dataColW = 210;
+      const totalW = sizeColW + columns.length * dataColW;
+
+      const titleH = 65;
+      const dateH = 46;
+      const thH = 54;
+      const rowH = 64;
+      const footerH = 44;
+      const totalH = titleH + dateH + thH + (rows.length * rowH) + footerH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = totalW * scale;
+      canvas.height = totalH * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // خلفية عامة
+      ctx.fillStyle = '#1c2026';
+      ctx.fillRect(0, 0, totalW, totalH);
+
+      // 1. شريط العنوان الأخضر LAGERBESTAND
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(0, 0, totalW, titleH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 30px "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('LAGERBESTAND', totalW / 2, titleH / 2);
+
+      // 2. شريط اليوم والتاريخ والساعة
+      const dtText = document.getElementById('datetime-display').textContent;
+      ctx.fillStyle = '#232830';
+      ctx.fillRect(0, titleH, totalW, dateH);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 18px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(dtText, totalW / 2, titleH + dateH / 2);
+
+      // 3. ترويسة الأعمدة
+      let y = titleH + dateH;
+
+      // عمود Size
+      const gradSize = ctx.createLinearGradient(0, y, 0, y + thH);
+      gradSize.addColorStop(0, '#ff5722');
+      gradSize.addColorStop(1, '#e64a19');
+      ctx.fillStyle = gradSize;
+      ctx.fillRect(0, y, sizeColW, thH);
+      ctx.strokeStyle = '#383f4a';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0, y, sizeColW, thH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 20px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Size', sizeColW / 2, y + thH / 2);
+
+      // باقي الأعمدة
+      columns.forEach((col, i) => {
+        const x = sizeColW + i * dataColW;
+        const grad = ctx.createLinearGradient(0, y, 0, y + thH);
+        grad.addColorStop(0, col.colorTop);
+        grad.addColorStop(1, col.colorBot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, dataColW, thH);
+        ctx.strokeRect(x, y, dataColW, thH);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 20px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(col.name, x + dataColW / 2, y + thH / 2);
+      });
+
+      y += thH;
+
+      // 4. رسم جميع الصفوف والقيم
+      rows.forEach(row => {
+        // خلية الحجم
+        ctx.fillStyle = '#262b33';
+        ctx.fillRect(0, y, sizeColW, rowH);
+        ctx.strokeStyle = '#383f4a';
+        ctx.strokeRect(0, y, sizeColW, rowH);
+
+        if (row.isPallet) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 19px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(row.label, sizeColW / 2, y + rowH / 2);
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 23px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(row.num, sizeColW / 2, y + rowH / 2 - 10);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '600 15px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(row.unit, sizeColW / 2, y + rowH / 2 + 13);
+        }
+
+        // خلايا الأرقام
+        columns.forEach((col, i) => {
+          const x = sizeColW + i * dataColW;
+          const val = stockData[`${row.id}_${col.id}`] || 0;
+
+          ctx.fillStyle = '#2c313a';
+          ctx.fillRect(x, y, dataColW, rowH);
+          ctx.strokeStyle = '#383f4a';
+          ctx.strokeRect(x, y, dataColW, rowH);
+
+          // الصندوق الرمادي للرقم
+          const padX = 14;
+          const padY = 12;
+          ctx.fillStyle = '#7c828d';
+          ctx.beginPath();
+          ctx.roundRect(x + padX, y + padY, dataColW - padX * 2, rowH - padY * 2, 6);
+          ctx.fill();
+
+          // الرقم باللون البرتقالي الواضح
+          ctx.fillStyle = '#ff6b2b';
+          ctx.font = '800 24px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(String(val), x + dataColW / 2, y + rowH / 2 + 1);
         });
-      } else {
-        // بديل في حال عدم توفر الإنترنت
-        buttons.style.display = 'grid';
-        window.print();
-      }
+
+        y += rowH;
+      });
+
+      // 5. شريط المجموع الكلي في الأسفل
+      const grandTotal = updateGrandTotal();
+      ctx.fillStyle = '#16191e';
+      ctx.fillRect(0, y, totalW, footerH);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 18px "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`Gesamt: ${grandTotal}`, totalW - 20, y + footerH / 2);
+
+      // تنزيل الصورة
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const link = document.createElement('a');
+      link.download = `Lagerbestand_${dateStr}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      setStatus('Komplettes Bild gespeichert');
     }
 
-    // زر المشاركة عبر واتساب (WhatsApp)
     function sendWhatsApp() {
       const dt = document.getElementById('datetime-display').textContent;
       let text = `*LAGERBESTAND*\n${dt}\n\n`;
@@ -550,7 +675,6 @@
       setStatus('WhatsApp geöffnet');
     }
 
-    // تشغيل البرنامج عند فتح الصفحة
     loadData();
     renderTable();
     updateDateTime();
