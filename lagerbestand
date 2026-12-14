@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAGERBESTAND</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #12151a;
+      color: #ffffff;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1250px;
+      background-color: #1c2026;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      border: 1px solid #2e343e;
+    }
+
+    /* الشريط العلوي الأخضر */
+    .header-title {
+      background-color: #16a34a;
+      color: #ffffff;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      padding: 14px 10px;
+      text-transform: uppercase;
+      border-bottom: 2px solid #15803d;
+    }
+
+    /* شريط التاريخ والوقت */
+    .datetime-bar {
+      background-color: #232830;
+      color: #e2e8f0;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 600;
+      padding: 10px;
+      border-bottom: 2px solid #333a45;
+      letter-spacing: 0.5px;
+    }
+
+    /* الجدول */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 780px;
+    }
+
+    th, td {
+      border: 1px solid #383f4a;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* ترويسة الأعمدة الملونة */
+    th {
+      padding: 12px 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .col-size {
+      width: 15%;
+      background: linear-gradient(180deg, #ff5722, #e64a19);
+    }
+
+    .col-credo {
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+    }
+
+    .col-s4 {
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+    }
+
+    .col-20m {
+      background: linear-gradient(180deg, #64748b, #475569);
+    }
+
+    .col-s22 {
+      background: linear-gradient(180deg, #ef4444, #dc2626);
+    }
+
+    /* خلايا الأحجام */
+    .size-cell {
+      background-color: #262b33;
+      padding: 8px 4px;
+    }
+
+    .size-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .size-unit {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .size-pallet {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* خلايا الحساب */
+    .data-cell {
+      background-color: #2c313a;
+      padding: 6px;
+    }
+
+    .total-display {
+      background-color: #7c828d;
+      color: #ff6b2b;
+      font-size: 1.25rem;
+      font-weight: 800;
+      padding: 4px 0;
+      border-radius: 5px;
+      margin-bottom: 6px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      user-select: none;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-input {
+      width: 100%;
+      height: 36px;
+      background-color: #16191e;
+      border: 1px solid #4b5563;
+      border-radius: 6px;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .qty-input:focus {
+      border-color: #22c55e;
+    }
+
+    /* إخفاء أسهم الزيادة الافتراضية للمتصفح */
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .qty-input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    .add-btn {
+      width: 42px;
+      min-width: 42px;
+      height: 36px;
+      background-color: #34d399;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1.4rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .add-btn:hover {
+      background-color: #10b981;
+    }
+
+    .add-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* شريط الأزرار السفلية */
+    .footer-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 12px;
+      background-color: #1c2026;
+      border-top: 2px solid #2e343e;
+    }
+
+    .action-btn {
+      padding: 13px 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      text-align: center;
+    }
+
+    .action-btn:hover {
+      opacity: 0.92;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-save {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+    }
+
+    .btn-reset {
+      background: linear-gradient(180deg, #ef4444, #dc2626);
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+    }
+
+    .status-bar {
+      padding: 6px 14px 10px;
+      font-size: 0.9rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .header-title {
+        font-size: 1.5rem;
+      }
+      .datetime-bar {
+        font-size: 0.95rem;
+      }
+      .footer-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container" id="capture-area">
+    <!-- العنوان العلوي -->
+    <div class="header-title">LAGERBESTAND</div>
+
+    <!-- اليوم والتاريخ والساعة -->
+    <div class="datetime-bar" id="datetime-display">Lade Datum und Uhrzeit...</div>
+
+    <!-- الجدول -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-size">Size</th>
+            <th class="col-credo">Credo Boxen</th>
+            <th class="col-s4">Tic's-S4</th>
+            <th class="col-20m">Tic's-20M</th>
+            <th class="col-s22">Tic's-S22</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <!-- يتم توليد الصفوف تلقائياً عبر JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- الأزرار السفلية -->
+    <div class="footer-actions" id="action-buttons">
+      <button class="action-btn btn-save" onclick="saveAsImage()">Bild speichern</button>
+      <button class="action-btn btn-reset" onclick="resetAll()">RESET</button>
+      <button class="action-btn btn-whatsapp" onclick="sendWhatsApp()">WhatsApp</button>
+    </div>
+
+    <!-- شريط الحالة -->
+    <div class="status-bar">
+      <span id="status-text">Bereit</span>
+      <span id="grand-total-text">Gesamt: 0</span>
+    </div>
+  </div>
+
+  <!-- مكتبة html2canvas لحفظ الجدول كصورة (اختيارية وتعمل عند توفر الإنترنت، مع بديل مدمج بدون إنترنت) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+    // تعريف الصفوف والأعمدة
+    const rows = [
+      { id: '04', num: '04', unit: 'Lieter', isPallet: false },
+      { id: '12', num: '12', unit: 'Lieter', isPallet: false },
+      { id: '16', num: '16', unit: 'Lieter', isPallet: false },
+      { id: '28', num: '28', unit: 'Lieter', isPallet: false },
+      { id: '56', num: '56', unit: 'Lieter', isPallet: false },
+      { id: '96', num: '96', unit: 'Lieter', isPallet: false },
+      { id: 'half_pallet', label: 'Half Pallet', isPallet: true },
+      { id: 'full_pallet', label: 'Full Pallet', isPallet: true }
+    ];
+
+    const columns = [
+      { id: 'credo', name: 'Credo Boxen' },
+      { id: 's4', name: "Tic's-S4" },
+      { id: '20m', name: "Tic's-20M" },
+      { id: 's22', name: "Tic's-S22" }
+    ];
+
+    const STORAGE_KEY = 'lagerbestand_data_v1';
+    let stockData = {};
+
+    // تحميل البيانات المحفوظة من المتصفح
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          stockData = JSON.parse(saved);
+        } catch (e) {
+          stockData = {};
+        }
+      }
+      // التأكد من تهيئة جميع الخلايا بقيمة 0 إذا لم تكن موجودة
+      rows.forEach(r => {
+        columns.forEach(c => {
+          const key = `${r.id}_${c.id}`;
+          if (typeof stockData[key] !== 'number') {
+            stockData[key] = 0;
+          }
+        });
+      });
+    }
+
+    // حفظ البيانات في المتصفح
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stockData));
+      updateGrandTotal();
+    }
+
+    // بناء الجدول
+    function renderTable() {
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = '';
+
+      rows.forEach(row => {
+        const tr = document.createElement('tr');
+
+        // خلية الحجم (العمود الأول)
+        const tdSize = document.createElement('td');
+        tdSize.className = 'size-cell';
+        if (row.isPallet) {
+          tdSize.innerHTML = `<div class="size-pallet">${row.label}</div>`;
+        } else {
+          tdSize.innerHTML = `
+            <div class="size-num">${row.num}</div>
+            <div class="size-unit">${row.unit}</div>
+          `;
+        }
+        tr.appendChild(tdSize);
+
+        // خلايا المنتجات
+        columns.forEach(col => {
+          const key = `${row.id}_${col.id}`;
+          const td = document.createElement('td');
+          td.className = 'data-cell';
+
+          td.innerHTML = `
+            <div class="total-display" id="total_${key}">${stockData[key]}</div>
+            <div class="input-group">
+              <input 
+                type="number" 
+                class="qty-input" 
+                id="input_${key}" 
+                placeholder="0" 
+                inputmode="numeric"
+                onkeydown="handleKey(event, '${key}')"
+              >
+              <button type="button" class="add-btn" onclick="addValue('${key}')">+</button>
+            </div>
+          `;
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      updateGrandTotal();
+    }
+
+    // إضافة العدد المكتوب إلى المجموع
+    function addValue(key) {
+      const inputEl = document.getElementById(`input_${key}`);
+      const totalEl = document.getElementById(`total_${key}`);
+      const val = parseInt(inputEl.value, 10);
+
+      if (!isNaN(val) && val !== 0) {
+        stockData[key] = Math.max(0, (stockData[key] || 0) + val);
+        totalEl.textContent = stockData[key];
+        saveData();
+        setStatus(`+${val} hinzugefügt`);
+      }
+
+      inputEl.value = '';
+      inputEl.focus();
+    }
+
+    // دعم الضغط على زر Enter داخل خانة الإدخال
+    function handleKey(event, key) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addValue(key);
+      }
+    }
+
+    // تحديث المجموع الكلي في الأسفل
+    function updateGrandTotal() {
+      let sum = 0;
+      Object.values(stockData).forEach(v => sum += (v || 0));
+      document.getElementById('grand-total-text').textContent = `Gesamt: ${sum}`;
+    }
+
+    // تحديث اليوم والتاريخ والساعة بالألمانية
+    function updateDateTime() {
+      const now = new Date();
+      const days = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+      const dayName = days[now.getDay()];
+
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById('datetime-display').textContent =
+        `${dayName}, ${dd}.${mm}.${yyyy}  |  ${hh}:${min}:${ss} Uhr`;
+    }
+
+    // تحديث نص الحالة
+    function setStatus(msg) {
+      const el = document.getElementById('status-text');
+      el.textContent = msg;
+      clearTimeout(window.statusTimer);
+      window.statusTimer = setTimeout(() => {
+        el.textContent = 'Bereit';
+      }, 3000);
+    }
+
+    // زر RESET لتصفير جميع القيم
+    function resetAll() {
+      if (confirm('Möchten Sie wirklich alle Werte auf 0 zurücksetzen?')) {
+        rows.forEach(r => {
+          columns.forEach(c => {
+            const key = `${r.id}_${c.id}`;
+            stockData[key] = 0;
+            const totalEl = document.getElementById(`total_${key}`);
+            const inputEl = document.getElementById(`input_${key}`);
+            if (totalEl) totalEl.textContent = '0';
+            if (inputEl) inputEl.value = '';
+          });
+        });
+        saveData();
+        setStatus('Alle Werte zurückgesetzt');
+      }
+    }
+
+    // زر حفظ كصورة (Bild speichern)
+    function saveAsImage() {
+      setStatus('Bild wird erstellt...');
+      const buttons = document.getElementById('action-buttons');
+      buttons.style.display = 'none';
+
+      if (typeof html2canvas !== 'undefined') {
+        html2canvas(document.getElementById('capture-area'), {
+          backgroundColor: '#12151a',
+          scale: 2
+        }).then(canvas => {
+          buttons.style.display = 'grid';
+          const link = document.createElement('a');
+          const dateStr = new Date().toISOString().slice(0, 10);
+          link.download = `Lagerbestand_${dateStr}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          setStatus('Bild gespeichert');
+        }).catch(() => {
+          buttons.style.display = 'grid';
+          window.print();
+        });
+      } else {
+        // بديل في حال عدم توفر الإنترنت
+        buttons.style.display = 'grid';
+        window.print();
+      }
+    }
+
+    // زر المشاركة عبر واتساب (WhatsApp)
+    function sendWhatsApp() {
+      const dt = document.getElementById('datetime-display').textContent;
+      let text = `*LAGERBESTAND*\n${dt}\n\n`;
+
+      rows.forEach(r => {
+        const rowTitle = r.isPallet ? r.label : `${r.num} ${r.unit}`;
+        let rowItems = [];
+        columns.forEach(c => {
+          const val = stockData[`${r.id}_${c.id}`] || 0;
+          if (val > 0) {
+            rowItems.push(`${c.name}: *${val}*`);
+          }
+        });
+        if (rowItems.length > 0) {
+          text += `▪ *${rowTitle}*: ${rowItems.join(' | ')}\n`;
+        }
+      });
+
+      const totalText = document.getElementById('grand-total-text').textContent;
+      text += `\n*${totalText}*`;
+
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+      setStatus('WhatsApp geöffnet');
+    }
+
+    // تشغيل البرنامج عند فتح الصفحة
+    loadData();
+    renderTable();
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+  </script>
+</body>
+</html>
