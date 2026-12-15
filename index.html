@@ -26,13 +26,13 @@
 
     .app-container {
       width: 100%;
-      max-width: 820px;
+      max-width: 840px;
       height: 100%;
       background-color: #1c2026;
       border-radius: 10px;
       overflow: hidden;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-      border: 1px solid #2e343e;
+      border: 2px solid #475569;
       display: flex;
       flex-direction: column;
     }
@@ -47,7 +47,7 @@
       letter-spacing: clamp(3px, 1.5vw, 16px);
       padding: 9px 10px;
       text-transform: uppercase;
-      border-bottom: 2px solid #15803d;
+      border-bottom: 2px solid #0f5132;
       white-space: nowrap;
       overflow: hidden;
     }
@@ -60,7 +60,7 @@
       font-size: 0.94rem;
       font-weight: 600;
       padding: 5px 8px;
-      border-bottom: 2px solid #333a45;
+      border-bottom: 2px solid #475569;
     }
 
     .table-wrapper {
@@ -79,8 +79,8 @@
     }
 
     th, td {
-      border-right: 1px solid #383f4a;
-      border-bottom: 1px solid #383f4a;
+      border-right: 2px solid #64748b;
+      border-bottom: 2px solid #64748b;
       text-align: center;
       vertical-align: middle;
     }
@@ -92,19 +92,19 @@
       z-index: 22;
       background-color: #1a1e24;
       padding: 4px;
-      border-top: 1px solid #383f4a;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      border-top: 2px solid #64748b;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
     }
 
     thead tr.col-headers th {
       position: sticky;
-      top: 36px;
+      top: 38px;
       z-index: 20;
       padding: 8px 4px;
       font-size: 0.88rem;
       font-weight: 700;
       color: #ffffff;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
       white-space: nowrap;
     }
 
@@ -113,10 +113,10 @@
     .name-label-cell {
       position: sticky;
       left: 0;
-      width: 102px;
-      min-width: 102px;
-      max-width: 102px;
-      border-left: 1px solid #383f4a;
+      width: 104px;
+      min-width: 104px;
+      max-width: 104px;
+      border-left: 2px solid #64748b;
       white-space: nowrap;
     }
 
@@ -135,7 +135,7 @@
 
     .name-input {
       width: 100%;
-      height: 27px;
+      height: 28px;
       background-color: #050608;
       border: 1px solid #475569;
       border-radius: 4px;
@@ -149,11 +149,10 @@
 
     .name-input:focus { border-color: #22c55e; }
 
-    /* أعمدة مدمجة ومصغرة حسب طول العنوان */
-    .w-credo { width: 112px; min-width: 112px; }
-    .w-s4    { width: 92px;  min-width: 92px; }
-    .w-20m   { width: 100px; min-width: 100px; }
-    .w-s22   { width: 94px;  min-width: 94px; }
+    .w-credo { width: 120px; min-width: 120px; }
+    .w-s4    { width: 98px;  min-width: 98px; }
+    .w-20m   { width: 106px; min-width: 106px; }
+    .w-s22   { width: 100px; min-width: 100px; }
 
     .col-credo { background: linear-gradient(180deg, #22c55e, #16a34a); }
     .col-s4    { background: linear-gradient(180deg, #2563eb, #1d4ed8); }
@@ -164,7 +163,7 @@
       z-index: 10;
       background-color: #262b33;
       padding: 5px 3px;
-      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.35);
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.45);
     }
 
     .size-num {
@@ -196,13 +195,23 @@
     .total-display {
       background-color: #050608;
       color: #ffffff;
-      border: 1px solid #333b46;
-      font-size: 1.12rem;
+      border: 1px solid #475569;
+      font-size: 1.15rem;
       font-weight: 900;
-      padding: 3px 0;
+      padding: 4px 0;
       border-radius: 4px;
       margin-bottom: 4px;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+
+    .total-display.pressing {
+      transform: scale(0.96);
+      border-color: #f59e0b;
     }
 
     .total-display.active-credo { color: #4ade80; }
@@ -264,7 +273,7 @@
       gap: 8px;
       padding: 8px;
       background-color: #1c2026;
-      border-top: 2px solid #2e343e;
+      border-top: 2px solid #475569;
     }
 
     .action-btn {
@@ -286,17 +295,6 @@
     .btn-reset    { background: linear-gradient(180deg, #ef4444, #dc2626); }
     .btn-whatsapp { background: linear-gradient(180deg, #22c55e, #16a34a); }
 
-    .status-bar {
-      flex-shrink: 0;
-      padding: 4px 12px 6px;
-      font-size: 0.82rem;
-      color: #94a3b8;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background-color: #1c2026;
-    }
-
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -312,21 +310,60 @@
 
     .modal-box {
       background: #1c2026;
-      border: 1px solid #383f4a;
+      border: 2px solid #475569;
       border-radius: 12px;
-      max-width: 380px;
+      max-width: 360px;
       width: 100%;
-      padding: 20px;
+      padding: 18px;
       text-align: center;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-title {
+      color: #f8fafc;
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 14px;
     }
 
     .modal-text {
       color: #ffffff;
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 700;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       line-height: 1.45;
+    }
+
+    .cell-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cell-btn {
+      padding: 12px 6px;
+      border: none;
+      border-radius: 8px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-undo       { background: #f59e0b; color: #111827; }
+    .btn-plus-one   { background: #22c55e; color: #052e16; }
+    .btn-clear-cell { background: #dc2626; }
+
+    .btn-close-modal {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      background: #2b303a;
+      color: #e2e8f0;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .modal-actions {
@@ -381,10 +418,17 @@
       <button class="action-btn btn-reset" onclick="resetAll()">RESET</button>
       <button class="action-btn btn-whatsapp" onclick="savePortraitImage(true)">WhatsApp</button>
     </div>
+  </div>
 
-    <div class="status-bar">
-      <span id="status-text">Bereit</span>
-      <span id="grand-total-text">Gesamt: 0</span>
+  <div id="cell-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeCellModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title" id="cell-modal-title">Zelle</div>
+      <div class="cell-menu-grid">
+        <button type="button" class="cell-btn btn-undo" onclick="undoLastCellValue()">Rückgängig</button>
+        <button type="button" class="cell-btn btn-plus-one" onclick="addOneToCell()">+1</button>
+        <button type="button" class="cell-btn btn-clear-cell" onclick="clearCurrentCell()">0</button>
+      </div>
+      <button type="button" class="btn-close-modal" onclick="closeCellModal()">Schließen</button>
     </div>
   </div>
 
@@ -411,33 +455,40 @@
     ];
 
     const columns = [
-      { id: 'credo', name: 'Credo Boxen', width: 118, colorTop: '#22c55e', colorBot: '#16a34a', activeColor: '#4ade80' },
-      { id: 's4',    name: "Tic's-S4",    width: 96,  colorTop: '#2563eb', colorBot: '#1d4ed8', activeColor: '#60a5fa' },
-      { id: '20m',   name: "Tic's-20M",   width: 104, colorTop: '#64748b', colorBot: '#475569', activeColor: '#e2e8f0' },
-      { id: 's22',   name: "Tic's-S22",   width: 98,  colorTop: '#ef4444', colorBot: '#dc2626', activeColor: '#ff5252' }
+      { id: 'credo', name: 'Credo Boxen', width: 120, colorTop: '#22c55e', colorBot: '#16a34a', activeColor: '#4ade80' },
+      { id: 's4',    name: "Tic's-S4",    width: 98,  colorTop: '#2563eb', colorBot: '#1d4ed8', activeColor: '#60a5fa' },
+      { id: '20m',   name: "Tic's-20M",   width: 106, colorTop: '#64748b', colorBot: '#475569', activeColor: '#e2e8f0' },
+      { id: 's22',   name: "Tic's-S22",   width: 100, colorTop: '#ef4444', colorBot: '#dc2626', activeColor: '#ff5252' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v4';
-    const NAMES_KEY = 'lagerbestand_names_v4';
+    const DATA_KEY = 'lagerbestand_data_v6';
+    const NAMES_KEY = 'lagerbestand_names_v6';
+    const HISTORY_KEY = 'lagerbestand_history_v6';
 
     let stockData = {};
     let namesData = {};
+    let historyData = {};
+    let activeCellKey = null;
+    let activeCellColId = null;
+    let activeCellLabel = '';
 
     function loadData() {
       try { stockData = JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { stockData = {}; }
       try { namesData = JSON.parse(localStorage.getItem(NAMES_KEY)) || {}; } catch { namesData = {}; }
+      try { historyData = JSON.parse(localStorage.getItem(HISTORY_KEY)) || {}; } catch { historyData = {}; }
 
       rows.forEach(r => {
         columns.forEach(c => {
           const key = `${r.id}_${c.id}`;
           if (typeof stockData[key] !== 'number') stockData[key] = 0;
+          if (!Array.isArray(historyData[key])) historyData[key] = [];
         });
       });
     }
 
     function saveData() {
       localStorage.setItem(DATA_KEY, JSON.stringify(stockData));
-      updateGrandTotal();
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyData));
     }
 
     function saveNames() {
@@ -460,12 +511,42 @@
       return `total-display active-${colId}`;
     }
 
+    function attachLongPress(el, key, colId, label) {
+      let timer = null;
+
+      const startPress = () => {
+        el.classList.add('pressing');
+        timer = setTimeout(() => {
+          el.classList.remove('pressing');
+          openCellModal(key, colId, label);
+        }, 520);
+      };
+
+      const cancelPress = () => {
+        clearTimeout(timer);
+        el.classList.remove('pressing');
+      };
+
+      el.addEventListener('pointerdown', e => {
+        if (e.button === 2) return;
+        startPress();
+      });
+      el.addEventListener('pointerup', cancelPress);
+      el.addEventListener('pointerleave', cancelPress);
+      el.addEventListener('pointercancel', cancelPress);
+      el.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        openCellModal(key, colId, label);
+      });
+    }
+
     function renderTable() {
       const tbody = document.getElementById('table-body');
       tbody.innerHTML = '';
 
       rows.forEach(row => {
         const tr = document.createElement('tr');
+        const rowLabel = row.isPallet ? row.label : `${row.num} ${row.unit}`;
 
         const tdSize = document.createElement('td');
         tdSize.className = 'size-cell';
@@ -494,51 +575,92 @@
                 id="input_${key}"
                 placeholder="0"
                 inputmode="numeric"
-                onkeydown="handleKey(event, '${key}')"
+                onkeydown="handleKey(event, '${key}', '${col.id}')"
               >
               <button type="button" class="add-btn" onclick="addValue('${key}', '${col.id}')">+</button>
             </div>
           `;
           tr.appendChild(td);
+
+          const totalEl = td.querySelector(`#total_${key}`);
+          attachLongPress(totalEl, key, col.id, `${col.name} · ${rowLabel}`);
         });
 
         tbody.appendChild(tr);
       });
 
       applyNames();
-      updateGrandTotal();
+    }
+
+    function applyCellValue(key, colId, newVal) {
+      stockData[key] = Math.max(0, newVal);
+      const totalEl = document.getElementById(`total_${key}`);
+      if (totalEl) {
+        totalEl.textContent = stockData[key];
+        totalEl.className = getTotalClass(colId, stockData[key]);
+      }
+      saveData();
     }
 
     function addValue(key, colId) {
       const inputEl = document.getElementById(`input_${key}`);
-      const totalEl = document.getElementById(`total_${key}`);
       const val = parseInt(inputEl.value, 10);
 
       if (!isNaN(val) && val !== 0) {
-        stockData[key] = Math.max(0, (stockData[key] || 0) + val);
-        totalEl.textContent = stockData[key];
-        totalEl.className = getTotalClass(colId, stockData[key]);
-        saveData();
-        setStatus(`+${val} hinzugefügt`);
+        const prev = stockData[key] || 0;
+        historyData[key].push(prev);
+        applyCellValue(key, colId, prev + val);
       }
 
       inputEl.value = '';
       inputEl.focus();
     }
 
-    function handleKey(event, key) {
+    function handleKey(event, key, colId) {
       if (event.key === 'Enter') {
         event.preventDefault();
-        const colId = key.split('_').slice(1).join('_');
         addValue(key, colId);
       }
     }
 
-    function updateGrandTotal() {
-      let sum = 0;
-      Object.values(stockData).forEach(v => sum += (v || 0));
-      document.getElementById('grand-total-text').textContent = `Gesamt: ${sum}`;
-      return sum;
+    function openCellModal(key, colId, label) {
+      activeCellKey = key;
+      activeCellColId = colId;
+      activeCellLabel = label;
+      document.getElementById('cell-modal-title').textContent = `${label} (${stockData[key] || 0})`;
+      document.getElementById('cell-modal').classList.add('open');
+    }
+
+    function closeCellModal() {
+      document.getElementById('cell-modal').classList.remove('open');
+      activeCellKey = null;
+      activeCellColId = null;
+    }
+
+    function undoLastCellValue() {
+      if (!activeCellKey) return;
+      const stack = historyData[activeCellKey] || [];
+      if (stack.length > 0) {
+        const prevVal = stack.pop();
+        applyCellValue(activeCellKey, activeCellColId, prevVal);
+      }
+      closeCellModal();
+    }
+
+    function addOneToCell() {
+      if (!activeCellKey) return;
+      const prev = stockData[activeCellKey] || 0;
+      historyData[activeCellKey].push(prev);
+      applyCellValue(activeCellKey, activeCellColId, prev + 1);
+      document.getElementById('cell-modal-title').textContent = `${activeCellLabel} (${stockData[activeCellKey]})`;
+    }
+
+    function clearCurrentCell() {
+      if (!activeCellKey) return;
+      const prev = stockData[activeCellKey] || 0;
+      historyData[activeCellKey].push(prev);
+      applyCellValue(activeCellKey, activeCellColId, 0);
+      closeCellModal();
     }
 
     function updateDateTime() {
@@ -556,13 +678,6 @@
         `${dayName}, ${dd}.${mm}.${yyyy}  |  ${hh}:${min}:${ss} Uhr`;
     }
 
-    function setStatus(msg) {
-      const el = document.getElementById('status-text');
-      el.textContent = msg;
-      clearTimeout(window.statusTimer);
-      window.statusTimer = setTimeout(() => { el.textContent = 'Bereit'; }, 3000);
-    }
-
     function resetAll() {
       document.getElementById('reset-modal').classList.add('open');
     }
@@ -577,6 +692,7 @@
         columns.forEach(c => {
           const key = `${r.id}_${c.id}`;
           stockData[key] = 0;
+          historyData[key] = [];
           const totalEl = document.getElementById(`total_${key}`);
           const inputEl = document.getElementById(`input_${key}`);
           if (totalEl) {
@@ -593,12 +709,9 @@
       });
       saveData();
       saveNames();
-      setStatus('Alles zurückgesetzt');
     }
 
     async function savePortraitImage(shareMode = false) {
-      setStatus(shareMode ? 'Hochformat-Bild wird erstellt...' : 'Bild wird erstellt...');
-
       const scale = 2.5;
       const sizeColW = 114;
       const totalW = sizeColW + columns.reduce((acc, c) => acc + c.width, 0);
@@ -608,8 +721,7 @@
       const nameH = 44;
       const thH = 48;
       const rowH = 66;
-      const footerH = 46;
-      const totalH = titleH + dateH + nameH + thH + (rows.length * rowH) + footerH;
+      const totalH = titleH + dateH + nameH + thH + (rows.length * rowH);
 
       const canvas = document.createElement('canvas');
       canvas.width = totalW * scale;
@@ -638,8 +750,8 @@
       let y = titleH + dateH;
       ctx.fillStyle = '#2b303a';
       ctx.fillRect(0, y, sizeColW, nameH);
-      ctx.strokeStyle = '#383f4a';
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
       ctx.strokeRect(0, y, sizeColW, nameH);
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 16px "Segoe UI", Arial, sans-serif';
@@ -725,14 +837,6 @@
         y += rowH;
       });
 
-      const grandTotal = updateGrandTotal();
-      ctx.fillStyle = '#16191e';
-      ctx.fillRect(0, y, totalW, footerH);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '800 18px "Segoe UI", Arial, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(`Gesamt: ${grandTotal}`, totalW - 16, y + footerH / 2);
-
       const now = new Date();
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const fileName = `Lagerbestand_${dateStr}.png`;
@@ -743,7 +847,6 @@
       if (shareMode && navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: 'LAGERBESTAND' });
-          setStatus('Bild geteilt');
           return;
         } catch {}
       }
@@ -755,9 +858,6 @@
 
       if (shareMode) {
         window.open('https://wa.me/', '_blank');
-        setStatus('Bild gespeichert – in WhatsApp anhängen');
-      } else {
-        setStatus('Hochformat-Bild gespeichert');
       }
     }
 
