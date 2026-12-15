@@ -261,10 +261,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      user-select: none;
     }
 
     .add-btn:hover { background-color: #10b981; }
-    .add-btn:active { transform: scale(0.94); }
+    .add-btn:active { transform: scale(0.92); }
 
     .footer-actions {
       flex-shrink: 0;
@@ -309,7 +310,7 @@
 
     .modal-backdrop.open { display: flex; }
 
-    /* تصميم نافذة الضغط المطول الكبيرة بإطار برتقالي مطابقة للصورة */
+    /* نافذة الضغط المطول الكبيرة بإطار برتقالي */
     .cell-modal-box {
       background: #141923;
       border: 3px solid #f59e0b;
@@ -443,7 +444,7 @@
     </div>
   </div>
 
-  <!-- نافذة الضغط المطول المطابقة للصورة -->
+  <!-- نافذة الضغط المطول -->
   <div id="cell-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeCellModal()">
     <div class="cell-modal-box" onclick="event.stopPropagation()">
       <div class="cell-modal-title" id="cell-modal-title">04L - Credo Boxen</div>
@@ -624,18 +625,23 @@
       saveData();
     }
 
+    // عند الضغط على + : يضيف العدد المكتوب في الخانة، وإذا كانت فارغة يضيف +1
     function addValue(key, colId) {
       const inputEl = document.getElementById(`input_${key}`);
-      const val = parseInt(inputEl.value, 10);
+      const raw = inputEl.value.trim();
+      const prev = stockData[key] || 0;
 
-      if (!isNaN(val) && val !== 0) {
-        const prev = stockData[key] || 0;
+      if (raw === '') {
         historyData[key].push(prev);
-        applyCellValue(key, colId, prev + val);
+        applyCellValue(key, colId, prev + 1);
+      } else {
+        const val = parseInt(raw, 10);
+        if (!isNaN(val) && val !== 0) {
+          historyData[key].push(prev);
+          applyCellValue(key, colId, prev + val);
+        }
+        inputEl.value = '';
       }
-
-      inputEl.value = '';
-      inputEl.focus();
     }
 
     function handleKey(event, key, colId) {
