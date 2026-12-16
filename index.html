@@ -26,7 +26,7 @@
 
     .app-container {
       width: 100%;
-      max-width: 840px;
+      max-width: 920px;
       height: 100%;
       background-color: #1c2026;
       border-radius: 10px;
@@ -38,18 +38,44 @@
     }
 
     .header-title {
+      position: relative;
       flex-shrink: 0;
       background-color: #16a34a;
       color: #ffffff;
       text-align: center;
-      font-size: clamp(1.2rem, 2.8vw, 1.85rem);
+      font-size: clamp(1.15rem, 2.7vw, 1.8rem);
       font-weight: 900;
-      letter-spacing: clamp(3px, 1.5vw, 16px);
-      padding: 9px 10px;
+      letter-spacing: clamp(2px, 1.4vw, 14px);
+      padding: 9px 48px 9px 10px;
       text-transform: uppercase;
       border-bottom: 2px solid #0f5132;
       white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fullscreen-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0;
+    }
+
+    .fullscreen-btn:hover {
+      background: rgba(0, 0, 0, 0.45);
     }
 
     .datetime-bar {
@@ -149,16 +175,6 @@
 
     .name-input:focus { border-color: #22c55e; }
 
-    .w-credo { width: 120px; min-width: 120px; }
-    .w-s4    { width: 98px;  min-width: 98px; }
-    .w-20m   { width: 106px; min-width: 106px; }
-    .w-s22   { width: 100px; min-width: 100px; }
-
-    .col-credo { background: linear-gradient(180deg, #22c55e, #16a34a); }
-    .col-s4    { background: linear-gradient(180deg, #2563eb, #1d4ed8); }
-    .col-20m   { background: linear-gradient(180deg, #64748b, #475569); }
-    .col-s22   { background: linear-gradient(180deg, #ef4444, #dc2626); }
-
     .size-cell {
       z-index: 10;
       background-color: #262b33;
@@ -190,9 +206,17 @@
     .data-cell {
       background-color: #2c313a;
       padding: 4px;
+      transition: background-color 0.25s;
+    }
+
+    /* مؤشر آخر تعديل مؤقت على الخلية */
+    .data-cell.last-edited {
+      background-color: #363d4a;
+      box-shadow: inset 0 0 0 2px #fbbf24;
     }
 
     .total-display {
+      position: relative;
       background-color: #050608;
       color: #ffffff;
       border: 1px solid #475569;
@@ -206,18 +230,18 @@
       -webkit-touch-callout: none;
       touch-action: manipulation;
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.12s;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.25s;
+    }
+
+    .total-display.last-edited-badge {
+      border-color: #fbbf24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
     }
 
     .total-display.pressing {
       transform: scale(0.96);
       border-color: #f59e0b;
     }
-
-    .total-display.active-credo { color: #4ade80; }
-    .total-display.active-s4    { color: #60a5fa; }
-    .total-display.active-20m   { color: #e2e8f0; }
-    .total-display.active-s22   { color: #ff5252; }
 
     .input-group {
       display: flex;
@@ -238,7 +262,10 @@
       outline: none;
     }
 
-    .qty-input:focus { border-color: #22c55e; }
+    .qty-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
 
     .qty-input::-webkit-outer-spin-button,
     .qty-input::-webkit-inner-spin-button {
@@ -296,7 +323,6 @@
     .btn-reset    { background: linear-gradient(180deg, #ef4444, #dc2626); }
     .btn-whatsapp { background: linear-gradient(180deg, #22c55e, #16a34a); }
 
-    /* النوافذ المنبثقة */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -310,7 +336,6 @@
 
     .modal-backdrop.open { display: flex; }
 
-    /* نافذة الضغط المطول الكبيرة بإطار برتقالي */
     .cell-modal-box {
       background: #141923;
       border: 3px solid #f59e0b;
@@ -349,27 +374,13 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
     }
 
-    .cell-btn-large:hover {
-      filter: brightness(1.06);
-    }
+    .cell-btn-large:hover { filter: brightness(1.06); }
+    .cell-btn-large:active { transform: scale(0.98); }
 
-    .cell-btn-large:active {
-      transform: scale(0.98);
-    }
+    .btn-delete-last { background-color: #1d63dc; }
+    .btn-set-zero    { background-color: #d91c1c; }
+    .btn-cancel-cell { background-color: #6b7280; }
 
-    .btn-delete-last {
-      background-color: #1d63dc;
-    }
-
-    .btn-set-zero {
-      background-color: #d91c1c;
-    }
-
-    .btn-cancel-cell {
-      background-color: #6b7280;
-    }
-
-    /* نافذة RESET */
     .modal-box {
       background: #1c2026;
       border: 2px solid #475569;
@@ -411,36 +422,24 @@
 </head>
 <body>
 
-  <div class="app-container">
-    <div class="header-title">LAGERBESTAND</div>
+  <div class="app-container" id="app-root">
+    <div class="header-title">
+      LAGERBESTAND
+      <button type="button" class="fullscreen-btn" id="fs-btn" title="Vollbild" onclick="toggleFullscreen()">⛶</button>
+    </div>
     <div class="datetime-bar" id="datetime-display">Lade Datum und Uhrzeit...</div>
 
-    <div class="table-wrapper">
+    <div class="table-wrapper" id="table-wrapper">
       <table>
-        <thead>
-          <tr class="name-row">
-            <th class="name-label-cell">Name</th>
-            <td class="w-credo"><input type="text" class="name-input" id="name_credo" placeholder="Name..." oninput="saveNames()"></td>
-            <td class="w-s4"><input type="text" class="name-input" id="name_s4" placeholder="Name..." oninput="saveNames()"></td>
-            <td class="w-20m"><input type="text" class="name-input" id="name_20m" placeholder="Name..." oninput="saveNames()"></td>
-            <td class="w-s22"><input type="text" class="name-input" id="name_s22" placeholder="Name..." oninput="saveNames()"></td>
-          </tr>
-          <tr class="col-headers">
-            <th class="col-size">Size</th>
-            <th class="col-credo w-credo">Credo Boxen</th>
-            <th class="col-s4 w-s4">Tic's-S4</th>
-            <th class="col-20m w-20m">Tic's-20M</th>
-            <th class="col-s22 w-s22">Tic's-S22</th>
-          </tr>
-        </thead>
+        <thead id="table-head"></thead>
         <tbody id="table-body"></tbody>
       </table>
     </div>
 
     <div class="footer-actions">
-      <button class="action-btn btn-save" onclick="savePortraitImage(false)">Bild speichern</button>
-      <button class="action-btn btn-reset" onclick="resetAll()">RESET</button>
-      <button class="action-btn btn-whatsapp" onclick="savePortraitImage(true)">WhatsApp</button>
+      <button type="button" class="action-btn btn-save" onclick="savePortraitImage(false)">Bild speichern</button>
+      <button type="button" class="action-btn btn-reset" onclick="resetAll()">RESET</button>
+      <button type="button" class="action-btn btn-whatsapp" onclick="savePortraitImage(true)">WhatsApp</button>
     </div>
   </div>
 
@@ -468,7 +467,14 @@
   </div>
 
   <script>
-    const rows = [
+    /* ======================================================================
+       إضافة صف أو عمود إضافي بسهولة:
+       - أضف صفاً جديداً في extraRows مثل:
+         { id: '120', num: '120', short: '120L', unit: 'Lieter', isPallet: false }
+       - أضف عموداً جديداً في extraColumns مثل:
+         { id: 's60', name: "Tic's-S60", width: 102, colorTop: '#8b5cf6', colorBot: '#6d28d9', activeColor: '#c4b5fd' }
+       ====================================================================== */
+    const baseRows = [
       { id: '04', num: '04', short: '04L', unit: 'Lieter', isPallet: false },
       { id: '12', num: '12', short: '12L', unit: 'Lieter', isPallet: false },
       { id: '16', num: '16', short: '16L', unit: 'Lieter', isPallet: false },
@@ -479,22 +485,35 @@
       { id: 'full_pallet', label: 'Full Pallet', short: 'Full Pallet', isPallet: true }
     ];
 
-    const columns = [
+    const extraRows = [];
+
+    const baseColumns = [
       { id: 'credo', name: 'Credo Boxen', width: 120, colorTop: '#22c55e', colorBot: '#16a34a', activeColor: '#4ade80' },
       { id: 's4',    name: "Tic's-S4",    width: 98,  colorTop: '#2563eb', colorBot: '#1d4ed8', activeColor: '#60a5fa' },
       { id: '20m',   name: "Tic's-20M",   width: 106, colorTop: '#64748b', colorBot: '#475569', activeColor: '#e2e8f0' },
       { id: 's22',   name: "Tic's-S22",   width: 100, colorTop: '#ef4444', colorBot: '#dc2626', activeColor: '#ff5252' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v6';
-    const NAMES_KEY = 'lagerbestand_names_v6';
-    const HISTORY_KEY = 'lagerbestand_history_v6';
+    const extraColumns = [];
+
+    const rows = [...baseRows, ...extraRows];
+    const columns = [...baseColumns, ...extraColumns];
+
+    const DATA_KEY = 'lagerbestand_data_v7';
+    const NAMES_KEY = 'lagerbestand_names_v7';
+    const HISTORY_KEY = 'lagerbestand_history_v7';
 
     let stockData = {};
     let namesData = {};
     let historyData = {};
     let activeCellKey = null;
     let activeCellColId = null;
+    let lastEditedTimer = null;
+    let orderedInputKeys = [];
+
+    function getColumnById(colId) {
+      return columns.find(c => c.id === colId) || columns[0];
+    }
 
     function loadData() {
       try { stockData = JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { stockData = {}; }
@@ -530,9 +549,30 @@
       });
     }
 
-    function getTotalClass(colId, val) {
-      if (!val || val <= 0) return 'total-display';
-      return `total-display active-${colId}`;
+    function styleTotalElement(el, colId, val) {
+      const col = getColumnById(colId);
+      el.classList.remove('last-edited-badge');
+      if (!val || val <= 0) {
+        el.style.color = '#ffffff';
+      } else {
+        el.style.color = col.activeColor;
+      }
+    }
+
+    function highlightLastEditedCell(key) {
+      document.querySelectorAll('.data-cell.last-edited').forEach(el => el.classList.remove('last-edited'));
+      document.querySelectorAll('.total-display.last-edited-badge').forEach(el => el.classList.remove('last-edited-badge'));
+
+      const cellEl = document.getElementById(`cell_${key}`);
+      const totalEl = document.getElementById(`total_${key}`);
+      if (cellEl) cellEl.classList.add('last-edited');
+      if (totalEl) totalEl.classList.add('last-edited-badge');
+
+      clearTimeout(lastEditedTimer);
+      lastEditedTimer = setTimeout(() => {
+        if (cellEl) cellEl.classList.remove('last-edited');
+        if (totalEl) totalEl.classList.remove('last-edited-badge');
+      }, 3500);
     }
 
     function attachLongPress(el, key, colId, titleText) {
@@ -564,9 +604,37 @@
       });
     }
 
+    function renderHeader() {
+      const thead = document.getElementById('table-head');
+      const nameCellsHtml = columns.map(col => `
+        <td style="width:${col.width}px;min-width:${col.width}px;">
+          <input type="text" class="name-input" id="name_${col.id}" placeholder="Name..." oninput="saveNames()">
+        </td>
+      `).join('');
+
+      const headerCellsHtml = columns.map(col => `
+        <th style="width:${col.width}px;min-width:${col.width}px;background:linear-gradient(180deg, ${col.colorTop}, ${col.colorBot});">
+          ${col.name}
+        </th>
+      `).join('');
+
+      thead.innerHTML = `
+        <tr class="name-row">
+          <th class="name-label-cell">Name</th>
+          ${nameCellsHtml}
+        </tr>
+        <tr class="col-headers">
+          <th class="col-size">Size</th>
+          ${headerCellsHtml}
+        </tr>
+      `;
+    }
+
     function renderTable() {
+      renderHeader();
       const tbody = document.getElementById('table-body');
       tbody.innerHTML = '';
+      orderedInputKeys = [];
 
       rows.forEach(row => {
         const tr = document.createElement('tr');
@@ -585,12 +653,14 @@
 
         columns.forEach(col => {
           const key = `${row.id}_${col.id}`;
+          orderedInputKeys.push(key);
           const val = stockData[key] || 0;
           const td = document.createElement('td');
           td.className = 'data-cell';
+          td.id = `cell_${key}`;
 
           td.innerHTML = `
-            <div class="${getTotalClass(col.id, val)}" id="total_${key}">${val}</div>
+            <div class="total-display" id="total_${key}">${val}</div>
             <div class="input-group">
               <input
                 type="number"
@@ -598,14 +668,16 @@
                 id="input_${key}"
                 placeholder="0"
                 inputmode="numeric"
+                enterkeyhint="next"
                 onkeydown="handleKey(event, '${key}', '${col.id}')"
               >
-              <button type="button" class="add-btn" onclick="addValue('${key}', '${col.id}')">+</button>
+              <button type="button" class="add-btn" onclick="addValue('${key}', '${col.id}', false)">+</button>
             </div>
           `;
           tr.appendChild(td);
 
           const totalEl = td.querySelector(`#total_${key}`);
+          styleTotalElement(totalEl, col.id, val);
           attachLongPress(totalEl, key, col.id, `${row.short} - ${col.name}`);
         });
 
@@ -615,18 +687,32 @@
       applyNames();
     }
 
+    function focusNextInput(currentKey, reverse = false) {
+      const idx = orderedInputKeys.indexOf(currentKey);
+      if (idx === -1 || orderedInputKeys.length === 0) return;
+      const nextIdx = reverse
+        ? (idx - 1 + orderedInputKeys.length) % orderedInputKeys.length
+        : (idx + 1) % orderedInputKeys.length;
+      const nextInput = document.getElementById(`input_${orderedInputKeys[nextIdx]}`);
+      if (nextInput) {
+        nextInput.focus();
+        nextInput.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      }
+    }
+
     function applyCellValue(key, colId, newVal) {
       stockData[key] = Math.max(0, newVal);
       const totalEl = document.getElementById(`total_${key}`);
       if (totalEl) {
         totalEl.textContent = stockData[key];
-        totalEl.className = getTotalClass(colId, stockData[key]);
+        styleTotalElement(totalEl, colId, stockData[key]);
       }
       saveData();
+      highlightLastEditedCell(key);
     }
 
     // عند الضغط على + : يضيف العدد المكتوب في الخانة، وإذا كانت فارغة يضيف +1
-    function addValue(key, colId) {
+    function addValue(key, colId, moveNext = false, reverse = false) {
       const inputEl = document.getElementById(`input_${key}`);
       const raw = inputEl.value.trim();
       const prev = stockData[key] || 0;
@@ -642,12 +728,16 @@
         }
         inputEl.value = '';
       }
+
+      if (moveNext) {
+        focusNextInput(key, reverse);
+      }
     }
 
     function handleKey(event, key, colId) {
       if (event.key === 'Enter') {
         event.preventDefault();
-        addValue(key, colId);
+        addValue(key, colId, true, event.shiftKey);
       }
     }
 
@@ -681,6 +771,29 @@
       applyCellValue(activeCellKey, activeCellColId, 0);
       closeCellModal();
     }
+
+    async function toggleFullscreen() {
+      const root = document.getElementById('app-root');
+      try {
+        if (!document.fullscreenElement) {
+          await (root.requestFullscreen ? root.requestFullscreen() : document.documentElement.requestFullscreen());
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch {
+        root.classList.toggle('pseudo-fullscreen');
+      }
+      updateFullscreenIcon();
+    }
+
+    function updateFullscreenIcon() {
+      const btn = document.getElementById('fs-btn');
+      if (btn) {
+        btn.textContent = document.fullscreenElement ? '✕' : '⛶';
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenIcon);
 
     function updateDateTime() {
       const now = new Date();
@@ -716,7 +829,7 @@
           const inputEl = document.getElementById(`input_${key}`);
           if (totalEl) {
             totalEl.textContent = '0';
-            totalEl.className = 'total-display';
+            styleTotalElement(totalEl, c.id, 0);
           }
           if (inputEl) inputEl.value = '';
         });
