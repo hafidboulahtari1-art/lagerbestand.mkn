@@ -230,7 +230,6 @@
       transition: background-color 0.25s;
     }
 
-    /* خلية غير متاحة: تحتفظ بحدود العمود وبشكل متناسق مع علامة عدم التوفر */
     .data-cell.disabled-cell {
       background-color: #23272f;
       pointer-events: none;
@@ -600,7 +599,6 @@
     const ACCESS_CODE = '0001';
     const UNAVAILABLE_SYMBOL = '—';
 
-    /* الأحجام المسموحة لكل نوع عمود حسب الاسم */
     const ALLOWED_SIZES_BY_NAME = {
       'coolguard': ['12', '28', '56', '96'],
       'nested credo': ['04', '12', '28', '56']
@@ -636,10 +634,10 @@
       { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v12';
-    const NAMES_KEY = 'lagerbestand_names_v12';
-    const HISTORY_KEY = 'lagerbestand_history_v12';
-    const COLS_KEY = 'lagerbestand_cols_v12';
+    const DATA_KEY = 'lagerbestand_data_v13';
+    const NAMES_KEY = 'lagerbestand_names_v13';
+    const HISTORY_KEY = 'lagerbestand_history_v13';
+    const COLS_KEY = 'lagerbestand_cols_v13';
 
     let columns = [];
     let stockData = {};
@@ -651,6 +649,37 @@
     let lastEditedTimer = null;
     let orderedInputKeys = [];
     let selectedColorIndex = 0;
+    let audioCtx = null;
+
+    /* صوت حاد وسريع عند إضافة قيمة بالضغط على + */
+    function playAddBeep() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(1760, now);
+        osc.frequency.exponentialRampToValueAtTime(2200, now + 0.065);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } catch {}
+    }
 
     function getColumnById(colId) {
       return columns.find(c => c.id === colId) || columns[0];
@@ -1038,17 +1067,24 @@
       if (!inputEl) return;
       const raw = inputEl.value.trim();
       const prev = stockData[key] || 0;
+      let added = false;
 
       if (raw === '') {
         historyData[key].push(prev);
         applyCellValue(key, colId, prev + 1);
+        added = true;
       } else {
         const val = parseInt(raw, 10);
         if (!isNaN(val) && val !== 0) {
           historyData[key].push(prev);
           applyCellValue(key, colId, prev + val);
+          added = true;
         }
         inputEl.value = '';
+      }
+
+      if (added) {
+        playAddBeep();
       }
 
       if (moveNext) {
