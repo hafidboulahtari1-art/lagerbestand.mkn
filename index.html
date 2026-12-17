@@ -368,7 +368,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.76);
+      background: rgba(0, 0, 0, 0.78);
       z-index: 9999;
       align-items: center;
       justify-content: center;
@@ -433,6 +433,48 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
     }
 
+    .add-col-modal-box {
+      background: #1b2029;
+      border: 2px solid #64748b;
+      border-radius: 16px;
+      max-width: 560px;
+      width: 96%;
+      min-height: 360px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .add-col-title {
+      color: #ffffff;
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .add-col-input {
+      width: 100%;
+      height: 48px;
+      background: #080a0d;
+      border: 2px solid #22c55e;
+      border-radius: 9px;
+      color: #fff;
+      padding: 0 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      outline: none;
+      text-align: center;
+    }
+
+    .add-col-input:focus {
+      border-color: #4ade80;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
     .modal-text {
       color: #ffffff;
       font-size: 1.05rem;
@@ -470,41 +512,52 @@
     .color-choices {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 24px;
     }
 
     .color-chip {
-      height: 32px;
-      border-radius: 6px;
-      border: 2px solid transparent;
+      height: 44px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
       cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 800;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .color-chip:hover {
+      transform: translateY(-1px);
     }
 
     .color-chip.selected {
       border-color: #ffffff;
-      transform: scale(1.05);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+      transform: scale(1.04);
     }
 
     .modal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
     }
 
     .modal-btn {
-      padding: 12px;
+      padding: 13px;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       color: #ffffff;
-      font-weight: 700;
-      font-size: 1rem;
+      font-weight: 800;
+      font-size: 1.05rem;
       cursor: pointer;
     }
 
-    .modal-cancel { background: #374151; }
+    .modal-cancel { background: #64748b; }
     .modal-confirm { background: #dc2626; }
-    .modal-add { background: #16a34a; }
+    .modal-add { background: #22c55e; color: #052e16; }
   </style>
 </head>
 <body>
@@ -548,10 +601,12 @@
 
   <!-- نافذة إضافة عمود جديد -->
   <div id="add-col-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeAddColModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <p class="modal-text">Neue Spalte hinzufügen</p>
-      <input type="text" id="new-col-name" class="form-field" placeholder="Spaltenname (z.B. Coolguard)" onkeydown="if(event.key==='Enter')confirmAddColumn()">
-      <div class="color-choices" id="color-choices"></div>
+    <div class="add-col-modal-box" onclick="event.stopPropagation()">
+      <div>
+        <p class="add-col-title">Neue Spalte hinzufügen</p>
+        <input type="text" id="new-col-name" class="add-col-input" placeholder="Spaltenname (z.B. Coolguard)" onkeydown="if(event.key==='Enter')confirmAddColumn()">
+        <div class="color-choices" id="color-choices"></div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="modal-btn modal-cancel" onclick="closeAddColModal()">Abbrechen</button>
         <button type="button" class="modal-btn modal-add" onclick="confirmAddColumn()">Hinzufügen</button>
@@ -632,10 +687,14 @@
     ];
 
     const colorPresets = [
-      { top: '#8b5cf6', bot: '#6d28d9', active: '#c4b5fd' },
-      { top: '#eab308', bot: '#ca8a04', active: '#fde047' },
-      { top: '#06b6d4', bot: '#0891b2', active: '#67e8f9' },
-      { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
+      { label: 'Braun',  top: '#92400e', bot: '#78350f', active: '#fbbf24', textColor: '#ffffff' },
+      { label: 'Grün',   top: '#22c55e', bot: '#15803d', active: '#4ade80', textColor: '#ffffff' },
+      { label: 'Weiß',   top: '#f8fafc', bot: '#cbd5e1', active: '#ffffff', textColor: '#0f172a' },
+      { label: 'Violett',top: '#8b5cf6', bot: '#6d28d9', active: '#c4b5fd', textColor: '#ffffff' },
+      { label: 'Gelb',   top: '#eab308', bot: '#ca8a04', active: '#fde047', textColor: '#1e293b' },
+      { label: 'Cyan',   top: '#06b6d4', bot: '#0891b2', active: '#67e8f9', textColor: '#ffffff' },
+      { label: 'Rosa',   top: '#ec4899', bot: '#db2777', active: '#f9a8d4', textColor: '#ffffff' },
+      { label: 'Blau',   top: '#3b82f6', bot: '#1d4ed8', active: '#93c5fd', textColor: '#ffffff' }
     ];
 
     const DATA_KEY = 'lagerbestand_data_v18';
@@ -654,6 +713,17 @@
     let orderedInputKeys = [];
     let selectedColorIndex = 0;
     let audioCtx = null;
+
+    function isLightColor(hexColor) {
+      if (!hexColor) return false;
+      const clean = hexColor.replace('#', '');
+      if (clean.length !== 6) return false;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.72;
+    }
 
     function normalizeCols(rawList) {
       if (!Array.isArray(rawList) || rawList.length === 0) return null;
@@ -809,7 +879,11 @@
     function styleTotalElement(el, colId, val) {
       const col = getColumnById(colId);
       el.classList.remove('last-edited-badge');
-      el.style.color = (!val || val <= 0) ? '#ffffff' : col.activeColor;
+      if (!val || val <= 0) {
+        el.style.color = '#ffffff';
+      } else {
+        el.style.color = isLightColor(col.activeColor) ? '#fde047' : col.activeColor;
+      }
     }
 
     function highlightLastEditedCell(key) {
@@ -865,11 +939,14 @@
         </td>
       `).join('');
 
-      const headerCellsHtml = columns.map(col => `
-        <th id="col_th_${col.id}" style="width:${col.width}px;min-width:${col.width}px;background:linear-gradient(180deg, ${col.colorTop}, ${col.colorBot});">
-          ${col.name}
-        </th>
-      `).join('');
+      const headerCellsHtml = columns.map(col => {
+        const textCol = isLightColor(col.colorTop) ? '#0f172a' : '#ffffff';
+        return `
+          <th id="col_th_${col.id}" style="width:${col.width}px;min-width:${col.width}px;background:linear-gradient(180deg, ${col.colorTop}, ${col.colorBot});color:${textCol};">
+            ${col.name}
+          </th>
+        `;
+      }).join('');
 
       thead.innerHTML = `
         <tr class="name-row">
@@ -1003,14 +1080,17 @@
 
     function renderColorChoices() {
       const container = document.getElementById('color-choices');
-      container.innerHTML = colorPresets.map((c, i) => `
-        <button
-          type="button"
-          class="color-chip ${i === selectedColorIndex ? 'selected' : ''}"
-          style="background: linear-gradient(180deg, ${c.top}, ${c.bot});"
-          onclick="selectColorPreset(${i})"
-        ></button>
-      `).join('');
+      container.innerHTML = colorPresets.map((c, i) => {
+        const textColor = c.textColor || (isLightColor(c.top) ? '#0f172a' : '#ffffff');
+        return `
+          <button
+            type="button"
+            class="color-chip ${i === selectedColorIndex ? 'selected' : ''}"
+            style="background: linear-gradient(180deg, ${c.top}, ${c.bot});color:${textColor};"
+            onclick="selectColorPreset(${i})"
+          >${c.label}</button>
+        `;
+      }).join('');
     }
 
     function selectColorPreset(index) {
@@ -1338,7 +1418,7 @@
         ctx.fillStyle = grad;
         ctx.fillRect(xCursor, y, col.width, thH);
         ctx.strokeRect(xCursor, y, col.width, thH);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = isLightColor(col.colorTop) ? '#0f172a' : '#ffffff';
         ctx.font = '800 15px "Segoe UI", Arial, sans-serif';
         ctx.fillText(col.name, xCursor + col.width / 2, y + thH / 2);
         xCursor += col.width;
@@ -1391,7 +1471,8 @@
           ctx.roundRect(xCursor + padX, y + padY, col.width - padX * 2, rowH - padY * 2, 6);
           ctx.fill();
 
-          ctx.fillStyle = val > 0 ? col.activeColor : '#ffffff';
+          const activeTxt = val > 0 ? (isLightColor(col.activeColor) ? '#fde047' : col.activeColor) : '#ffffff';
+          ctx.fillStyle = activeTxt;
           ctx.font = '900 23px "Segoe UI", Arial, sans-serif';
           ctx.fillText(String(val), xCursor + col.width / 2, y + rowH / 2 + 1);
 
