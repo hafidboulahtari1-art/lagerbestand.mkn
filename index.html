@@ -50,7 +50,7 @@
       font-size: clamp(1.1rem, 2.5vw, 1.75rem);
       font-weight: 900;
       letter-spacing: clamp(2px, 1.2vw, 12px);
-      padding: 9px 104px 9px 10px;
+      padding: 9px 136px 9px 10px;
       text-transform: uppercase;
       border-bottom: 2px solid #0f5132;
       white-space: nowrap;
@@ -82,10 +82,25 @@
       align-items: center;
       justify-content: center;
       white-space: nowrap;
+      transition: background 0.15s, transform 0.12s;
     }
 
     .icon-header-btn:hover {
       background: rgba(0, 0, 0, 0.45);
+    }
+
+    .icon-header-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes spinSync {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .sync-spinning {
+      display: inline-block;
+      animation: spinSync 0.7s linear infinite;
     }
 
     .datetime-bar {
@@ -566,6 +581,9 @@
     <div class="header-title">
       LAGERBESTAND
       <div class="header-actions">
+        <button type="button" class="icon-header-btn" id="sync-btn" title="Jetzt synchronisieren" onclick="pullColumnsFromCloud(true)">
+          <span id="sync-icon">↻</span>
+        </button>
         <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="requestAddColCode()">+ Spalte</button>
         <button type="button" class="icon-header-btn" id="fs-btn" title="Vollbild" onclick="toggleFullscreen()">⛶</button>
       </div>
@@ -653,6 +671,7 @@
   <script>
     const ACCESS_CODE = '0001';
     const UNAVAILABLE_SYMBOL = '—';
+    const AUTO_SYNC_INTERVAL_MS = 20000;
 
     const CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwSYSfFm38ss7enNhsx78rxWH75k7KDhUDtas7qCGfE5zUGGMfwTHF2faBIwV2aJd7cqA/exec';
 
@@ -713,6 +732,8 @@
     let orderedInputKeys = [];
     let selectedColorIndex = 0;
     let audioCtx = null;
+    let isSyncing = false;
+    let lastSyncTime = 0;
 
     function isLightColor(hexColor) {
       if (!hexColor) return false;
@@ -750,6 +771,16 @@
       });
     }
 
+    function setSyncSpinning(active) {
+      const iconEl = document.getElementById('sync-icon');
+      if (!iconEl) return;
+      if (active) {
+        iconEl.classList.add('sync-spinning');
+      } else {
+        iconEl.classList.remove('sync-spinning');
+      }
+    }
+
     async function pushColumnsToCloud() {
       if (!CLOUD_SYNC_URL) return;
       try {
@@ -766,11 +797,16 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ colsJson: JSON.stringify(compact) })
         });
+        lastSyncTime = Date.now();
       } catch {}
     }
 
-    async function pullColumnsFromCloud() {
-      if (!CLOUD_SYNC_URL) return;
+    async function pullColumnsFromCloud(force = false) {
+      if (!CLOUD_SYNC_URL || isSyncing) return;
+      if (!force && Date.now() - lastSyncTime < 3000) return;
+
+      isSyncing = true;
+      setSyncSpinning(true);
       try {
         const res = await fetch(`${CLOUD_SYNC_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
@@ -788,7 +824,11 @@
           ensureRowsForColumns();
           renderTable();
         }
-      } catch {}
+        lastSyncTime = Date.now();
+      } catch {} finally {
+        isSyncing = false;
+        setSyncSpinning(false);
+      }
     }
 
     function playAddBeep() {
@@ -1506,11 +1546,26 @@
       }
     }
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        pullColumnsFromCloud(true);
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      pullColumnsFromCloud(false);
+    });
+
     loadData();
     renderTable();
     updateDateTime();
     setInterval(updateDateTime, 1000);
-    pullColumnsFromCloud();
+    pullColumnsFromCloud(true);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        pullColumnsFromCloud(false);
+      }
+    }, AUTO_SYNC_INTERVAL_MS);
   </script>
 </body>
 </html>
