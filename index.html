@@ -47,10 +47,10 @@
       background-color: #16a34a;
       color: #ffffff;
       text-align: center;
-      font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+      font-size: clamp(1.05rem, 2.4vw, 1.7rem);
       font-weight: 900;
-      letter-spacing: clamp(2px, 1.2vw, 12px);
-      padding: 9px 110px 9px 10px;
+      letter-spacing: clamp(2px, 1vw, 10px);
+      padding: 9px 156px 9px 10px;
       text-transform: uppercase;
       border-bottom: 2px solid #0f5132;
       white-space: nowrap;
@@ -75,7 +75,7 @@
       border-radius: 6px;
       background: rgba(0, 0, 0, 0.28);
       color: #ffffff;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -505,6 +505,39 @@
     .modal-cancel { background: #374151; }
     .modal-confirm { background: #dc2626; }
     .modal-add { background: #16a34a; }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .share-link-box {
+      width: 100%;
+      background: #0b0d10;
+      border: 1px solid #475569;
+      border-radius: 7px;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      padding: 8px;
+      margin-bottom: 12px;
+      word-break: break-all;
+      text-align: left;
+      max-height: 76px;
+      overflow-y: auto;
+    }
+
+    .copy-status {
+      color: #4ade80;
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
@@ -514,6 +547,7 @@
       LAGERBESTAND
       <div class="header-actions">
         <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="requestAddColCode()">+ Spalte</button>
+        <button type="button" class="icon-header-btn" title="QR-Code & Link" onclick="openQrModal()">QR</button>
         <button type="button" class="icon-header-btn" id="fs-btn" title="Vollbild" onclick="toggleFullscreen()">⛶</button>
       </div>
     </div>
@@ -530,6 +564,22 @@
       <button type="button" class="action-btn btn-save" onclick="savePortraitImage(false)">Bild speichern</button>
       <button type="button" class="action-btn btn-reset" onclick="resetAll()">RESET</button>
       <button type="button" class="action-btn btn-whatsapp" onclick="savePortraitImage(true)">WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- نافذة الباركود والرابط المحدّث للعمال -->
+  <div id="qr-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeQrModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <p class="modal-text">QR-Code für Kollegen</p>
+      <div class="qr-box">
+        <img id="qr-img" alt="QR Code" width="180" height="180">
+      </div>
+      <div class="share-link-box" id="share-link-text"></div>
+      <div class="copy-status" id="copy-status"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-cancel" onclick="closeQrModal()">Schließen</button>
+        <button type="button" class="modal-btn modal-add" onclick="copyShareUrl()">Link kopieren</button>
+      </div>
     </div>
   </div>
 
@@ -634,10 +684,10 @@
       { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v14';
-    const NAMES_KEY = 'lagerbestand_names_v14';
-    const HISTORY_KEY = 'lagerbestand_history_v14';
-    const COLS_KEY = 'lagerbestand_cols_v14';
+    const DATA_KEY = 'lagerbestand_data_v15';
+    const NAMES_KEY = 'lagerbestand_names_v15';
+    const HISTORY_KEY = 'lagerbestand_history_v15';
+    const COLS_KEY = 'lagerbestand_cols_v15';
 
     let columns = [];
     let stockData = {};
@@ -651,8 +701,7 @@
     let selectedColorIndex = 0;
     let audioCtx = null;
 
-    /* تشفير وفك تشفير الأعمدة داخل رابط الصفحة لمزامنتها مع الباركود */
-    function encodeColsToHash(colsList) {
+    function encodeColsPayload(colsList) {
       try {
         const compact = colsList.map(c => ({
           id: c.id,
@@ -661,30 +710,26 @@
           colorBot: c.colorBot,
           activeColor: c.activeColor
         }));
-        const jsonStr = JSON.stringify(compact);
-        const bytes = new TextEncoder().encode(jsonStr);
+        const bytes = new TextEncoder().encode(JSON.stringify(compact));
         let bin = '';
         for (let i = 0; i < bytes.length; i++) {
           bin += String.fromCharCode(bytes[i]);
         }
-        return 'cols=' + encodeURIComponent(btoa(bin));
+        return encodeURIComponent(btoa(bin));
       } catch {
         return '';
       }
     }
 
-    function decodeColsFromHash() {
+    function decodeColsPayload(encoded) {
       try {
-        const hash = window.location.hash || '';
-        const match = hash.match(/cols=([^&]+)/);
-        if (!match || !match[1]) return null;
-        const bin = atob(decodeURIComponent(match[1]));
+        if (!encoded) return null;
+        const bin = atob(decodeURIComponent(encoded));
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) {
           bytes[i] = bin.charCodeAt(i);
         }
-        const jsonStr = new TextDecoder().decode(bytes);
-        const parsed = JSON.parse(jsonStr);
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
         if (!Array.isArray(parsed) || parsed.length === 0) return null;
 
         return parsed
@@ -702,20 +747,65 @@
       }
     }
 
+    function decodeColsFromUrl() {
+      const searchParams = new URLSearchParams(window.location.search || '');
+      const fromQuery = decodeColsPayload(searchParams.get('cols'));
+      if (fromQuery) return fromQuery;
+
+      const hash = window.location.hash || '';
+      const match = hash.match(/cols=([^&]+)/);
+      if (match && match[1]) {
+        return decodeColsPayload(match[1]);
+      }
+      return null;
+    }
+
+    function buildSyncedUrl(colsList) {
+      const encoded = encodeColsPayload(colsList);
+      const url = new URL(window.location.href);
+      if (encoded) {
+        url.searchParams.set('cols', encoded);
+        url.hash = `cols=${encoded}`;
+      }
+      return url.toString();
+    }
+
     function syncColumnsToUrl() {
-      const newHash = encodeColsToHash(columns);
-      if (!newHash) return;
+      const targetUrl = buildSyncedUrl(columns);
       try {
-        const baseUrl = window.location.href.split('#')[0];
-        window.history.replaceState(null, '', `${baseUrl}#${newHash}`);
+        window.history.replaceState(null, '', targetUrl);
       } catch {
-        window.location.hash = newHash;
+        window.location.href = targetUrl;
       }
     }
 
     function getShareUrl() {
       syncColumnsToUrl();
       return window.location.href;
+    }
+
+    function openQrModal() {
+      const shareUrl = getShareUrl();
+      document.getElementById('share-link-text').textContent = shareUrl;
+      document.getElementById('copy-status').textContent = '';
+      const qrImg = document.getElementById('qr-img');
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(shareUrl)}`;
+      document.getElementById('qr-modal').classList.add('open');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.remove('open');
+    }
+
+    async function copyShareUrl() {
+      const shareUrl = getShareUrl();
+      const statusEl = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        statusEl.textContent = 'Kopiert';
+      } catch {
+        statusEl.textContent = 'Link aktualisiert';
+      }
     }
 
     function playAddBeep() {
@@ -764,10 +854,10 @@
     }
 
     function loadData() {
-      const hashCols = decodeColsFromHash();
+      const urlCols = decodeColsFromUrl();
 
-      if (hashCols && hashCols.length > 0) {
-        columns = hashCols;
+      if (urlCols && urlCols.length > 0) {
+        columns = urlCols;
         localStorage.setItem(COLS_KEY, JSON.stringify(columns));
       } else {
         try {
