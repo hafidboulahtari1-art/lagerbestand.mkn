@@ -50,7 +50,7 @@
       font-size: clamp(1.1rem, 2.5vw, 1.75rem);
       font-weight: 900;
       letter-spacing: clamp(2px, 1.2vw, 12px);
-      padding: 9px 104px 9px 10px;
+      padding: 9px 110px 9px 10px;
       text-transform: uppercase;
       border-bottom: 2px solid #0f5132;
       white-space: nowrap;
@@ -634,10 +634,10 @@
       { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v13';
-    const NAMES_KEY = 'lagerbestand_names_v13';
-    const HISTORY_KEY = 'lagerbestand_history_v13';
-    const COLS_KEY = 'lagerbestand_cols_v13';
+    const DATA_KEY = 'lagerbestand_data_v14';
+    const NAMES_KEY = 'lagerbestand_names_v14';
+    const HISTORY_KEY = 'lagerbestand_history_v14';
+    const COLS_KEY = 'lagerbestand_cols_v14';
 
     let columns = [];
     let stockData = {};
@@ -651,7 +651,73 @@
     let selectedColorIndex = 0;
     let audioCtx = null;
 
-    /* صوت حاد وسريع عند إضافة قيمة بالضغط على + */
+    /* تشفير وفك تشفير الأعمدة داخل رابط الصفحة لمزامنتها مع الباركود */
+    function encodeColsToHash(colsList) {
+      try {
+        const compact = colsList.map(c => ({
+          id: c.id,
+          name: c.name,
+          colorTop: c.colorTop,
+          colorBot: c.colorBot,
+          activeColor: c.activeColor
+        }));
+        const jsonStr = JSON.stringify(compact);
+        const bytes = new TextEncoder().encode(jsonStr);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return 'cols=' + encodeURIComponent(btoa(bin));
+      } catch {
+        return '';
+      }
+    }
+
+    function decodeColsFromHash() {
+      try {
+        const hash = window.location.hash || '';
+        const match = hash.match(/cols=([^&]+)/);
+        if (!match || !match[1]) return null;
+        const bin = atob(decodeURIComponent(match[1]));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(jsonStr);
+        if (!Array.isArray(parsed) || parsed.length === 0) return null;
+
+        return parsed
+          .filter(c => c && typeof c.name === 'string' && c.name.trim() !== '')
+          .map((c, idx) => ({
+            id: c.id || `col_${idx}`,
+            name: c.name.trim(),
+            width: calcColWidth(c.name.trim()),
+            colorTop: c.colorTop || '#8b5cf6',
+            colorBot: c.colorBot || '#6d28d9',
+            activeColor: c.activeColor || '#c4b5fd'
+          }));
+      } catch {
+        return null;
+      }
+    }
+
+    function syncColumnsToUrl() {
+      const newHash = encodeColsToHash(columns);
+      if (!newHash) return;
+      try {
+        const baseUrl = window.location.href.split('#')[0];
+        window.history.replaceState(null, '', `${baseUrl}#${newHash}`);
+      } catch {
+        window.location.hash = newHash;
+      }
+    }
+
+    function getShareUrl() {
+      syncColumnsToUrl();
+      return window.location.href;
+    }
+
     function playAddBeep() {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -698,14 +764,23 @@
     }
 
     function loadData() {
-      try {
-        const savedCols = JSON.parse(localStorage.getItem(COLS_KEY));
-        columns = Array.isArray(savedCols) && savedCols.length
-          ? savedCols.map(c => ({ ...c, width: calcColWidth(c.name) }))
-          : defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
-      } catch {
-        columns = defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
+      const hashCols = decodeColsFromHash();
+
+      if (hashCols && hashCols.length > 0) {
+        columns = hashCols;
+        localStorage.setItem(COLS_KEY, JSON.stringify(columns));
+      } else {
+        try {
+          const savedCols = JSON.parse(localStorage.getItem(COLS_KEY));
+          columns = Array.isArray(savedCols) && savedCols.length
+            ? savedCols.map(c => ({ ...c, width: calcColWidth(c.name) }))
+            : defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
+        } catch {
+          columns = defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
+        }
+        syncColumnsToUrl();
       }
+
       try { stockData = JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { stockData = {}; }
       try { namesData = JSON.parse(localStorage.getItem(NAMES_KEY)) || {}; } catch { namesData = {}; }
       try { historyData = JSON.parse(localStorage.getItem(HISTORY_KEY)) || {}; } catch { historyData = {}; }
@@ -721,6 +796,7 @@
 
     function saveColumns() {
       localStorage.setItem(COLS_KEY, JSON.stringify(columns));
+      syncColumnsToUrl();
     }
 
     function saveData() {
@@ -1362,6 +1438,11 @@
         window.open('https://wa.me/', '_blank');
       }
     }
+
+    window.addEventListener('hashchange', () => {
+      loadData();
+      renderTable();
+    });
 
     loadData();
     renderTable();
