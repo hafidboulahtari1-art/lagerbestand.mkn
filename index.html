@@ -50,7 +50,7 @@
       font-size: clamp(1.05rem, 2.4vw, 1.7rem);
       font-weight: 900;
       letter-spacing: clamp(2px, 1vw, 10px);
-      padding: 9px 156px 9px 10px;
+      padding: 9px 110px 9px 10px;
       text-transform: uppercase;
       border-bottom: 2px solid #0f5132;
       white-space: nowrap;
@@ -505,39 +505,6 @@
     .modal-cancel { background: #374151; }
     .modal-confirm { background: #dc2626; }
     .modal-add { background: #16a34a; }
-
-    .qr-box {
-      background: #ffffff;
-      padding: 10px;
-      border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
-    }
-
-    .share-link-box {
-      width: 100%;
-      background: #0b0d10;
-      border: 1px solid #475569;
-      border-radius: 7px;
-      color: #cbd5e1;
-      font-size: 0.78rem;
-      padding: 8px;
-      margin-bottom: 12px;
-      word-break: break-all;
-      text-align: left;
-      max-height: 76px;
-      overflow-y: auto;
-    }
-
-    .copy-status {
-      color: #4ade80;
-      font-size: 0.85rem;
-      font-weight: 700;
-      min-height: 20px;
-      margin-bottom: 8px;
-    }
   </style>
 </head>
 <body>
@@ -547,7 +514,6 @@
       LAGERBESTAND
       <div class="header-actions">
         <button type="button" class="icon-header-btn" title="Spalte hinzufügen" onclick="requestAddColCode()">+ Spalte</button>
-        <button type="button" class="icon-header-btn" title="QR-Code & Link" onclick="openQrModal()">QR</button>
         <button type="button" class="icon-header-btn" id="fs-btn" title="Vollbild" onclick="toggleFullscreen()">⛶</button>
       </div>
     </div>
@@ -564,22 +530,6 @@
       <button type="button" class="action-btn btn-save" onclick="savePortraitImage(false)">Bild speichern</button>
       <button type="button" class="action-btn btn-reset" onclick="resetAll()">RESET</button>
       <button type="button" class="action-btn btn-whatsapp" onclick="savePortraitImage(true)">WhatsApp</button>
-    </div>
-  </div>
-
-  <!-- نافذة الباركود والرابط المحدّث للعمال -->
-  <div id="qr-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeQrModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <p class="modal-text">QR-Code für Kollegen</p>
-      <div class="qr-box">
-        <img id="qr-img" alt="QR Code" width="180" height="180">
-      </div>
-      <div class="share-link-box" id="share-link-text"></div>
-      <div class="copy-status" id="copy-status"></div>
-      <div class="modal-actions">
-        <button type="button" class="modal-btn modal-cancel" onclick="closeQrModal()">Schließen</button>
-        <button type="button" class="modal-btn modal-add" onclick="copyShareUrl()">Link kopieren</button>
-      </div>
     </div>
   </div>
 
@@ -649,6 +599,9 @@
     const ACCESS_CODE = '0001';
     const UNAVAILABLE_SYMBOL = '—';
 
+    /* ضع هنا رابط Web App الخاص بـ Google Apps Script للمزامنة التلقائية مع الباركود الثابت */
+    const CLOUD_SYNC_URL = '';
+
     const ALLOWED_SIZES_BY_NAME = {
       'coolguard': ['12', '28', '56', '96'],
       'nested credo': ['04', '12', '28', '56']
@@ -684,10 +637,10 @@
       { top: '#ec4899', bot: '#db2777', active: '#f9a8d4' }
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v15';
-    const NAMES_KEY = 'lagerbestand_names_v15';
-    const HISTORY_KEY = 'lagerbestand_history_v15';
-    const COLS_KEY = 'lagerbestand_cols_v15';
+    const DATA_KEY = 'lagerbestand_data_v16';
+    const NAMES_KEY = 'lagerbestand_names_v16';
+    const HISTORY_KEY = 'lagerbestand_history_v16';
+    const COLS_KEY = 'lagerbestand_cols_v16';
 
     let columns = [];
     let stockData = {};
@@ -701,111 +654,70 @@
     let selectedColorIndex = 0;
     let audioCtx = null;
 
-    function encodeColsPayload(colsList) {
+    function normalizeCols(rawList) {
+      if (!Array.isArray(rawList) || rawList.length === 0) return null;
+      const valid = rawList
+        .filter(c => c && typeof c.name === 'string' && c.name.trim() !== '')
+        .map((c, idx) => ({
+          id: c.id || `col_${idx}`,
+          name: c.name.trim(),
+          width: calcColWidth(c.name.trim()),
+          colorTop: c.colorTop || '#8b5cf6',
+          colorBot: c.colorBot || '#6d28d9',
+          activeColor: c.activeColor || '#c4b5fd'
+        }));
+      return valid.length > 0 ? valid : null;
+    }
+
+    function ensureRowsForColumns() {
+      rows.forEach(r => {
+        columns.forEach(c => {
+          const key = `${r.id}_${c.id}`;
+          if (typeof stockData[key] !== 'number') stockData[key] = 0;
+          if (!Array.isArray(historyData[key])) historyData[key] = [];
+        });
+      });
+    }
+
+    async function pushColumnsToCloud() {
+      if (!CLOUD_SYNC_URL) return;
       try {
-        const compact = colsList.map(c => ({
+        const compact = columns.map(c => ({
           id: c.id,
           name: c.name,
           colorTop: c.colorTop,
           colorBot: c.colorBot,
           activeColor: c.activeColor
         }));
-        const bytes = new TextEncoder().encode(JSON.stringify(compact));
-        let bin = '';
-        for (let i = 0; i < bytes.length; i++) {
-          bin += String.fromCharCode(bytes[i]);
+        await fetch(CLOUD_SYNC_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ colsJson: JSON.stringify(compact) })
+        });
+      } catch {}
+    }
+
+    async function pullColumnsFromCloud() {
+      if (!CLOUD_SYNC_URL) return;
+      try {
+        const res = await fetch(`${CLOUD_SYNC_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.colsJson) return;
+        const parsed = normalizeCols(JSON.parse(data.colsJson));
+        if (!parsed) return;
+
+        const currentSig = JSON.stringify(columns.map(c => ({ id: c.id, name: c.name, colorTop: c.colorTop, colorBot: c.colorBot })));
+        const cloudSig = JSON.stringify(parsed.map(c => ({ id: c.id, name: c.name, colorTop: c.colorTop, colorBot: c.colorBot })));
+
+        if (currentSig !== cloudSig) {
+          columns = parsed;
+          localStorage.setItem(COLS_KEY, JSON.stringify(columns));
+          ensureRowsForColumns();
+          renderTable();
         }
-        return encodeURIComponent(btoa(bin));
-      } catch {
-        return '';
-      }
-    }
-
-    function decodeColsPayload(encoded) {
-      try {
-        if (!encoded) return null;
-        const bin = atob(decodeURIComponent(encoded));
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) {
-          bytes[i] = bin.charCodeAt(i);
-        }
-        const parsed = JSON.parse(new TextDecoder().decode(bytes));
-        if (!Array.isArray(parsed) || parsed.length === 0) return null;
-
-        return parsed
-          .filter(c => c && typeof c.name === 'string' && c.name.trim() !== '')
-          .map((c, idx) => ({
-            id: c.id || `col_${idx}`,
-            name: c.name.trim(),
-            width: calcColWidth(c.name.trim()),
-            colorTop: c.colorTop || '#8b5cf6',
-            colorBot: c.colorBot || '#6d28d9',
-            activeColor: c.activeColor || '#c4b5fd'
-          }));
-      } catch {
-        return null;
-      }
-    }
-
-    function decodeColsFromUrl() {
-      const searchParams = new URLSearchParams(window.location.search || '');
-      const fromQuery = decodeColsPayload(searchParams.get('cols'));
-      if (fromQuery) return fromQuery;
-
-      const hash = window.location.hash || '';
-      const match = hash.match(/cols=([^&]+)/);
-      if (match && match[1]) {
-        return decodeColsPayload(match[1]);
-      }
-      return null;
-    }
-
-    function buildSyncedUrl(colsList) {
-      const encoded = encodeColsPayload(colsList);
-      const url = new URL(window.location.href);
-      if (encoded) {
-        url.searchParams.set('cols', encoded);
-        url.hash = `cols=${encoded}`;
-      }
-      return url.toString();
-    }
-
-    function syncColumnsToUrl() {
-      const targetUrl = buildSyncedUrl(columns);
-      try {
-        window.history.replaceState(null, '', targetUrl);
-      } catch {
-        window.location.href = targetUrl;
-      }
-    }
-
-    function getShareUrl() {
-      syncColumnsToUrl();
-      return window.location.href;
-    }
-
-    function openQrModal() {
-      const shareUrl = getShareUrl();
-      document.getElementById('share-link-text').textContent = shareUrl;
-      document.getElementById('copy-status').textContent = '';
-      const qrImg = document.getElementById('qr-img');
-      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(shareUrl)}`;
-      document.getElementById('qr-modal').classList.add('open');
-    }
-
-    function closeQrModal() {
-      document.getElementById('qr-modal').classList.remove('open');
-    }
-
-    async function copyShareUrl() {
-      const shareUrl = getShareUrl();
-      const statusEl = document.getElementById('copy-status');
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        statusEl.textContent = 'Kopiert';
-      } catch {
-        statusEl.textContent = 'Link aktualisiert';
-      }
+      } catch {}
     }
 
     function playAddBeep() {
@@ -854,39 +766,22 @@
     }
 
     function loadData() {
-      const urlCols = decodeColsFromUrl();
-
-      if (urlCols && urlCols.length > 0) {
-        columns = urlCols;
-        localStorage.setItem(COLS_KEY, JSON.stringify(columns));
-      } else {
-        try {
-          const savedCols = JSON.parse(localStorage.getItem(COLS_KEY));
-          columns = Array.isArray(savedCols) && savedCols.length
-            ? savedCols.map(c => ({ ...c, width: calcColWidth(c.name) }))
-            : defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
-        } catch {
-          columns = defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
-        }
-        syncColumnsToUrl();
+      try {
+        const savedCols = JSON.parse(localStorage.getItem(COLS_KEY));
+        columns = normalizeCols(savedCols) || defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
+      } catch {
+        columns = defaultColumns.map(c => ({ ...c, width: calcColWidth(c.name) }));
       }
-
       try { stockData = JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { stockData = {}; }
       try { namesData = JSON.parse(localStorage.getItem(NAMES_KEY)) || {}; } catch { namesData = {}; }
       try { historyData = JSON.parse(localStorage.getItem(HISTORY_KEY)) || {}; } catch { historyData = {}; }
 
-      rows.forEach(r => {
-        columns.forEach(c => {
-          const key = `${r.id}_${c.id}`;
-          if (typeof stockData[key] !== 'number') stockData[key] = 0;
-          if (!Array.isArray(historyData[key])) historyData[key] = [];
-        });
-      });
+      ensureRowsForColumns();
     }
 
-    function saveColumns() {
+    function saveColumns(syncCloud = true) {
       localStorage.setItem(COLS_KEY, JSON.stringify(columns));
-      syncColumnsToUrl();
+      if (syncCloud) pushColumnsToCloud();
     }
 
     function saveData() {
@@ -1157,7 +1052,7 @@
         historyData[key] = [];
       });
 
-      saveColumns();
+      saveColumns(true);
       saveData();
       closeAddColModal();
       renderTable();
@@ -1197,7 +1092,7 @@
         delete historyData[key];
       });
 
-      saveColumns();
+      saveColumns(true);
       saveData();
       localStorage.setItem(NAMES_KEY, JSON.stringify(namesData));
       closeDeleteColModal();
@@ -1529,15 +1424,11 @@
       }
     }
 
-    window.addEventListener('hashchange', () => {
-      loadData();
-      renderTable();
-    });
-
     loadData();
     renderTable();
     updateDateTime();
     setInterval(updateDateTime, 1000);
+    pullColumnsFromCloud();
   </script>
 </body>
 </html>
