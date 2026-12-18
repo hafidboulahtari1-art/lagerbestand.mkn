@@ -465,7 +465,6 @@
     .picker-option-btn:hover { transform: scale(1.015); box-shadow: 0 0 0 2px #ffffff; }
     .picker-option-btn:active { transform: scale(0.985); }
 
-    /* خلية فارغة في أسفل القائمة لإضافة اسم جديد */
     .picker-custom-row {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -736,10 +735,10 @@
       presetToCol(COLUMN_PRESETS[3], 's22')
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v23';
-    const NAMES_KEY = 'lagerbestand_names_v23';
-    const HISTORY_KEY = 'lagerbestand_history_v23';
-    const COLS_KEY = 'lagerbestand_cols_v23';
+    const DATA_KEY = 'lagerbestand_data_v24';
+    const NAMES_KEY = 'lagerbestand_names_v24';
+    const HISTORY_KEY = 'lagerbestand_history_v24';
+    const COLS_KEY = 'lagerbestand_cols_v24';
 
     let columns = [];
     let stockData = {};
@@ -747,7 +746,7 @@
     let historyData = {};
     let activeCellKey = null;
     let activeCellColId = null;
-    let pickerMode = 'edit'; // 'edit' | 'add'
+    let pickerMode = 'edit';
     let pickerColId = null;
     let lastEditedTimer = null;
     let orderedInputKeys = [];
@@ -1305,7 +1304,7 @@
 
     async function savePortraitImage(shareMode = false) {
       const scale = 2;
-      const sizeColW = 114;
+      const sizeColW = 132;
       const rawTableW = sizeColW + columns.reduce((acc, c) => acc + c.width, 0);
       const totalW = Math.max(640, rawTableW);
 
@@ -1386,8 +1385,16 @@
         ctx.fillRect(0, y, sizeColW, rowH);
         ctx.strokeRect(0, y, sizeColW, rowH);
         ctx.fillStyle = '#ffffff';
-        ctx.font = row.isPallet ? '800 15px "Segoe UI", Arial, sans-serif' : '900 19px "Segoe UI", Arial, sans-serif';
-        ctx.fillText(row.isPallet ? row.label : row.num, sizeColW / 2, y + rowH / 2);
+        if (row.isPallet) {
+          ctx.font = '800 15px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(row.label, sizeColW / 2, y + rowH / 2);
+        } else {
+          ctx.font = '900 19px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(`${row.num}L`, sizeColW / 2, y + rowH / 2 - 9);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(row.unit, sizeColW / 2, y + rowH / 2 + 11);
+        }
 
         xCursor = sizeColW;
         columns.forEach((col, i) => {
