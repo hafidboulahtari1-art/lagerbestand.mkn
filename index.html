@@ -537,6 +537,59 @@
       cursor: pointer;
     }
 
+    .pin-modal-box {
+      background: #141923;
+      border: 3px solid #f59e0b;
+      border-radius: 14px;
+      width: min(360px, 94vw);
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pin-modal-title {
+      color: #fbbf24;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .pin-modal-sub {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .pin-input {
+      width: 100%;
+      height: 48px;
+      background: #050608;
+      border: 2px solid #475569;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 1.4rem;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 8px;
+      outline: none;
+    }
+
+    .pin-input:focus { border-color: #fbbf24; }
+
+    .pin-error {
+      color: #f87171;
+      font-size: 0.88rem;
+      font-weight: 800;
+      min-height: 20px;
+    }
+
+    .pin-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
     .cell-modal-box {
       background: #141923;
       border: 3px solid #f59e0b;
@@ -592,7 +645,7 @@
     </div>
   </div>
 
-  <!-- قائمة اختيار العمود واللون (إضافة أو تعديل) بدون أكواد -->
+  <!-- قائمة اختيار العمود واللون (إضافة أو تعديل) -->
   <div id="col-picker-modal" class="modal-backdrop" onclick="closeColPickerModal()">
     <div class="picker-modal-box" onclick="event.stopPropagation()">
       <div class="picker-mode-banner" id="col-picker-banner">Spalte wählen</div>
@@ -604,13 +657,35 @@
           class="picker-custom-input"
           placeholder=""
           aria-label="Neuer Spaltenname"
-          onkeydown="if(event.key==='Enter')submitCustomColumnName()"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomColumnName();}"
         >
         <button type="button" class="picker-custom-add-btn" id="picker-custom-btn" onclick="submitCustomColumnName()">OK</button>
       </div>
       <div class="picker-footer-row" id="col-picker-footer">
         <button type="button" class="picker-cancel-btn" onclick="closeColPickerModal()">Abbrechen</button>
-        <button type="button" class="picker-delete-btn" id="col-picker-delete-btn" onclick="deletePickedColumnDirect()">Spalte löschen</button>
+        <button type="button" class="picker-delete-btn" id="col-picker-delete-btn" onclick="requestDeletePickedColumn()">Spalte löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الرقم السري المخفي لتأكيد الإضافة أو التعديل أو الحذف -->
+  <div id="pin-modal" class="modal-backdrop" onclick="closePinModal()">
+    <div class="pin-modal-box" onclick="event.stopPropagation()">
+      <div class="pin-modal-title">PIN</div>
+      <div class="pin-modal-sub" id="pin-modal-target"></div>
+      <input
+        type="password"
+        id="pin-input"
+        class="pin-input"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="••••"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();verifyPinAndApply();}"
+      >
+      <div class="pin-error" id="pin-error"></div>
+      <div class="pin-actions">
+        <button type="button" class="modal-btn modal-cancel" onclick="closePinModal()">Abbrechen</button>
+        <button type="button" class="modal-btn" style="background:#16a34a;" onclick="verifyPinAndApply()">OK</button>
       </div>
     </div>
   </div>
@@ -639,6 +714,7 @@
   </div>
 
   <script>
+    const SECRET_COLUMN_CODE = '0001';
     const UNAVAILABLE_SYMBOL = '—';
     const AUTO_SYNC_INTERVAL_MS = 20000;
     const CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwSYSfFm38ss7enNhsx78rxWH75k7KDhUDtas7qCGfE5zUGGMfwTHF2faBIwV2aJd7cqA/exec';
@@ -735,10 +811,10 @@
       presetToCol(COLUMN_PRESETS[3], 's22')
     ];
 
-    const DATA_KEY = 'lagerbestand_data_v24';
-    const NAMES_KEY = 'lagerbestand_names_v24';
-    const HISTORY_KEY = 'lagerbestand_history_v24';
-    const COLS_KEY = 'lagerbestand_cols_v24';
+    const DATA_KEY = 'lagerbestand_data_v25';
+    const NAMES_KEY = 'lagerbestand_names_v25';
+    const HISTORY_KEY = 'lagerbestand_history_v25';
+    const COLS_KEY = 'lagerbestand_cols_v25';
 
     let columns = [];
     let stockData = {};
@@ -748,6 +824,7 @@
     let activeCellColId = null;
     let pickerMode = 'edit';
     let pickerColId = null;
+    let pendingColumnAction = null;
     let lastEditedTimer = null;
     let orderedInputKeys = [];
     let audioCtx = null;
@@ -1086,7 +1163,7 @@
           type="button"
           class="picker-option-btn"
           style="background:linear-gradient(180deg,${p.colorTop},${p.colorBot});color:${p.textColor};"
-          onclick="selectPresetFromPicker(${idx})"
+          onclick="requestPresetFromPicker(${idx})"
         >${p.name}</button>
       `).join('');
     }
@@ -1097,7 +1174,7 @@
       const col = getColumnById(colId);
       document.getElementById('col-picker-banner').textContent = `Spalte ändern: ${col ? col.name : ''}`;
       document.getElementById('picker-custom-name').value = '';
-      document.getElementById('picker-custom-btn').textContent = 'Ändern';
+      document.getElementById('picker-custom-btn').textContent = 'OK';
       const footer = document.getElementById('col-picker-footer');
       footer.classList.remove('add-only');
       document.getElementById('col-picker-delete-btn').style.display = columns.length > 1 ? 'inline-block' : 'none';
@@ -1124,31 +1201,37 @@
       pickerColId = null;
     }
 
-    function selectPresetFromPicker(idx) {
+    function openPinModal(actionObj, labelText) {
+      pendingColumnAction = actionObj;
+      document.getElementById('pin-modal-target').textContent = labelText || '';
+      document.getElementById('pin-error').textContent = '';
+      const pinInput = document.getElementById('pin-input');
+      pinInput.value = '';
+      document.getElementById('pin-modal').classList.add('open');
+      setTimeout(() => pinInput.focus(), 40);
+    }
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.remove('open');
+      pendingColumnAction = null;
+    }
+
+    function requestPresetFromPicker(idx) {
       const preset = COLUMN_PRESETS[idx];
       if (!preset) return;
 
-      if (pickerMode === 'add') {
-        const slug = 'col_' + Date.now().toString().slice(-5);
-        columns.push(presetToCol(preset, slug));
-        rows.forEach(r => { stockData[`${r.id}_${slug}`] = 0; historyData[`${r.id}_${slug}`] = []; });
-        saveColumns(true);
-        saveData();
-      } else {
-        const col = columns.find(c => c.id === pickerColId);
-        if (!col) return;
-        col.name = preset.name;
-        col.width = calcColWidth(preset.name);
-        col.colorTop = preset.colorTop;
-        col.colorBot = preset.colorBot;
-        col.numColor = preset.numColor;
-        col.textColor = preset.textColor;
-        saveColumns(true);
-      }
+      const palette = {
+        colorTop: preset.colorTop,
+        colorBot: preset.colorBot,
+        numColor: preset.numColor,
+        textColor: preset.textColor
+      };
 
-      closeColPickerModal();
-      renderTable();
-      playAddBeep();
+      if (pickerMode === 'add') {
+        openPinModal({ type: 'add', name: preset.name, palette }, `+ ${preset.name}`);
+      } else {
+        openPinModal({ type: 'edit', colId: pickerColId, name: preset.name, palette }, preset.name);
+      }
     }
 
     function submitCustomColumnName() {
@@ -1161,47 +1244,70 @@
       const palette = matched || customPalette;
 
       if (pickerMode === 'add') {
+        openPinModal({ type: 'add', name, palette }, `+ ${name}`);
+      } else {
+        openPinModal({ type: 'edit', colId: pickerColId, name, palette }, name);
+      }
+    }
+
+    function requestDeletePickedColumn() {
+      if (!pickerColId || columns.length <= 1) return;
+      const col = getColumnById(pickerColId);
+      openPinModal({ type: 'delete', colId: pickerColId }, `Löschen: ${col ? col.name : ''}`);
+    }
+
+    function verifyPinAndApply() {
+      const entered = (document.getElementById('pin-input').value || '').trim();
+      if (entered !== SECRET_COLUMN_CODE) {
+        document.getElementById('pin-error').textContent = 'Falscher PIN';
+        document.getElementById('pin-input').select();
+        return;
+      }
+
+      const action = pendingColumnAction;
+      closePinModal();
+      closeColPickerModal();
+      if (!action) return;
+
+      if (action.type === 'add') {
         const slug = 'col_' + Date.now().toString().slice(-5);
         columns.push({
           id: slug,
-          name,
-          width: calcColWidth(name),
-          colorTop: palette.colorTop,
-          colorBot: palette.colorBot,
-          numColor: palette.numColor,
-          textColor: palette.textColor
+          name: action.name,
+          width: calcColWidth(action.name),
+          colorTop: action.palette.colorTop,
+          colorBot: action.palette.colorBot,
+          numColor: action.palette.numColor,
+          textColor: action.palette.textColor
         });
         rows.forEach(r => { stockData[`${r.id}_${slug}`] = 0; historyData[`${r.id}_${slug}`] = []; });
         saveColumns(true);
         saveData();
-      } else {
-        const col = columns.find(c => c.id === pickerColId);
+        renderTable();
+        playAddBeep();
+      } else if (action.type === 'edit') {
+        const col = columns.find(c => c.id === action.colId);
         if (!col) return;
-        col.name = name;
-        col.width = calcColWidth(name);
-        col.colorTop = palette.colorTop;
-        col.colorBot = palette.colorBot;
-        col.numColor = palette.numColor;
-        col.textColor = palette.textColor;
+        col.name = action.name;
+        col.width = calcColWidth(action.name);
+        col.colorTop = action.palette.colorTop;
+        col.colorBot = action.palette.colorBot;
+        col.numColor = action.palette.numColor;
+        col.textColor = action.palette.textColor;
         saveColumns(true);
+        renderTable();
+        playAddBeep();
+      } else if (action.type === 'delete') {
+        if (columns.length <= 1) return;
+        const id = action.colId;
+        columns = columns.filter(c => c.id !== id);
+        delete namesData[id];
+        rows.forEach(r => { delete stockData[`${r.id}_${id}`]; delete historyData[`${r.id}_${id}`]; });
+        saveColumns(true);
+        saveData();
+        localStorage.setItem(NAMES_KEY, JSON.stringify(namesData));
+        renderTable();
       }
-
-      closeColPickerModal();
-      renderTable();
-      playAddBeep();
-    }
-
-    function deletePickedColumnDirect() {
-      if (!pickerColId || columns.length <= 1) return;
-      const id = pickerColId;
-      columns = columns.filter(c => c.id !== id);
-      delete namesData[id];
-      rows.forEach(r => { delete stockData[`${r.id}_${id}`]; delete historyData[`${r.id}_${id}`]; });
-      saveColumns(true);
-      saveData();
-      localStorage.setItem(NAMES_KEY, JSON.stringify(namesData));
-      closeColPickerModal();
-      renderTable();
     }
 
     function focusNextInput(currentKey, reverse = false) {
